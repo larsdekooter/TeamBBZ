@@ -21,12 +21,20 @@ import {
   logAndReturn,
   getEventComparisonEvents,
   filterDuplicates,
+  getRandomEvent,
 } from "@/constants/functions";
 import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import MaterialIcons from "@react-native-vector-icons/material-icons";
 import Octicons from "@react-native-vector-icons/octicons";
 import { SQLiteStatement } from "expo-sqlite";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import {
+  Dispatch,
+  Fragment,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -47,6 +55,8 @@ import { useFocusEffect } from "expo-router";
 import Chip from "@/components/Chip";
 import EvalComponent from "@/components/EvalComponent";
 import { Host, Picker } from "@expo/ui";
+import Dialog from "@/components/Dialog";
+import toDateString from "@/constants/functions/GeneralFunctions";
 
 export default function Times() {
   const [profile, setProfile] = useState<Profile | null>({} as Profile);
@@ -171,6 +181,59 @@ export default function Times() {
               </Text>
               {uploadLoading && <ActivityIndicator color={Colors.Orange} />}
             </ButtonComponent>
+            {profile.devMode && (
+              <ButtonComponent
+                style={{
+                  paddingVertical: 10,
+                  width: "95%",
+                  marginVertical: 10,
+                  borderWidth: 2,
+                }}
+                onPress={async () => {
+                  const event = getRandomEvent();
+                  const time = `${Math.round(Math.random() * 60)}:${Math.round(Math.random() * 60)}.${Math.round(Math.random() * 100)}`;
+                  const poolSize = ["25m", "50m"][
+                    Math.floor(Math.random() * 2)
+                  ];
+                  const points = Math.round(Math.random() * 1000);
+                  const username = profile.username;
+                  const date = toDateString(
+                    new Date(Math.random() * Date.now()),
+                  );
+                  const meet = (Math.random() + 1).toString(36).substring(7);
+                  const location = (Math.random() + 1)
+                    .toString(36)
+                    .substring(7);
+                  await TeamBBZSQLite.sql`INSERT INTO times 
+                  (event, time, poolSize, points, swimmer, date, meet, location) 
+                    VALUES (
+                      ${event},
+                      ${time},
+                      ${poolSize},
+                      ${points},
+                      ${username},
+                      ${date},
+                      ${meet},
+                      ${location}
+                    )`;
+                  setTimes(await TeamBBZSQLite.sql`SELECT * FROM times`);
+                  console.log({
+                    event,
+                    time,
+                    poolSize,
+                    points,
+                    username,
+                    date,
+                    meet,
+                    location,
+                  });
+                }}
+              >
+                <Text style={[textColor(colorScheme)]}>
+                  Maak een willekeurige tijd
+                </Text>
+              </ButtonComponent>
+            )}
             {!timesInputted && (
               <Text
                 style={{
@@ -189,6 +252,7 @@ export default function Times() {
             times={times.filter((time) => time.swimmer === swimmerSelected)}
             swimmerSelected={swimmerSelected}
             profile={profile}
+            setTimes={setTimes}
           />
         )}
         {activeTab === Tabs.Speciality && (
@@ -501,10 +565,12 @@ function TimeTable({
   times,
   swimmerSelected,
   profile,
+  setTimes,
 }: {
   times: Time[];
   swimmerSelected: string;
   profile: Profile;
+  setTimes: Dispatch<SetStateAction<Time[]>>;
 }) {
   const strokes = {
     vlinderslag: times.filter(({ event }) =>
@@ -528,6 +594,9 @@ function TimeTable({
   const [overviewShown, setOverviewShown] = useState<Time | null>(null);
   const [historyShown, setHistoryShown] = useState<Time | null>(null);
   const [graphShown, setGraphShown] = useState(false);
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState<Time | null>(
+    null,
+  );
 
   return (
     <Fragment>
@@ -801,7 +870,7 @@ function TimeTable({
             }}
             nestedScrollEnabled
             renderItem={({ item, index }) => (
-              <View
+              <Pressable
                 key={index}
                 style={{
                   borderWidth: 1,
@@ -814,6 +883,7 @@ function TimeTable({
                   marginVertical: 10,
                   width: "95%",
                 }}
+                onPress={() => setDeleteDialogVisible(item)}
               >
                 <Text style={[textColor(colorScheme), { flex: 0.75 }]}>
                   {item?.time}
@@ -842,11 +912,28 @@ function TimeTable({
                 >
                   {item?.location}
                 </Text>
-              </View>
+              </Pressable>
             )}
           />
         </View>
       </SwipeModal>
+      <Dialog
+        confirmMessage="Verwijder"
+        dismissMessage="Terug"
+        onClose={() => setDeleteDialogVisible(null)}
+        onConfirm={async () => {
+          await TeamBBZSQLite.sql`DELETE FROM times WHERE time = ${deleteDialogVisible?.time} 
+          AND swimmer = ${deleteDialogVisible?.swimmer} AND poolSize = ${deleteDialogVisible?.poolSize}
+          AND points = ${deleteDialogVisible?.points} AND date = ${deleteDialogVisible?.date}
+          AND event = ${deleteDialogVisible?.event} AND location = ${deleteDialogVisible?.location}
+          AND meet = ${deleteDialogVisible?.meet}`;
+          setTimes(await TeamBBZSQLite.sql`SELECT * FROM times`);
+          setDeleteDialogVisible(null);
+        }}
+        visible={deleteDialogVisible != null}
+        title="Verwijder Tijd"
+        text={`Verwijder deze tijd (${deleteDialogVisible?.time}) voor ${deleteDialogVisible?.event}`}
+      />
       <View
         style={{
           minHeight: "83%",

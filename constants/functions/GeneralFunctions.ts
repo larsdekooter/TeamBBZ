@@ -116,3 +116,31 @@ export function yearProgress(times: Time[]) {
 
   return { yearPoints, yearTimes };
 }
+
+export function getRandomEvent() {
+  const strokes = {
+    Vlinderslag: ["25m", "50m", "100m", "200m"],
+    Rugslag: ["25m", "50m", "100m", "200m"],
+    Schoolslag: ["25m", "50m", "100m", "200m"],
+    "Vrije Slag": [
+      "25m",
+      "50m",
+      "100m",
+      "200m",
+      "400m",
+      "800m",
+      "1000m",
+      "2000m",
+    ],
+    Wisselslag: ["100m", "200m", "300m", "400m"],
+  };
+
+  const randomStroke = Object.keys(strokes)[
+    Math.floor(Math.random() * 5)
+  ] as keyof typeof strokes;
+  return `${strokes[randomStroke][Math.floor(Math.random() * strokes[randomStroke].length)]} ${randomStroke}`;
+}
+
+export default function toDateString(date: Date) {
+  return `${date.getDay().toString().padStart(2, "0")}-${date.getMonth().toString().padStart(2, "0")}-${date.getFullYear()}`;
+}

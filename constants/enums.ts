@@ -111,3 +111,13 @@ export interface SwitchProps {
    */
   colors?: SwitchColors;
 }
+
+export interface DialogProps {
+  title: string;
+  confirmMessage: string;
+  dismissMessage: string;
+  visible?: boolean;
+  onClose: () => void;
+  text: string;
+  onConfirm: () => void;
+}
