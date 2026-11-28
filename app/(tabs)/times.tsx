@@ -1228,7 +1228,7 @@ function InputTimesModal({
             try {
               await insertTimesStatement.executeAsync({
                 $event: `${distance}m ${selectedStroke}`,
-                $time: `${String(time.m || 0).padStart(2, "0")}:${String(time.s).padStart(2, "0")}.${String(time.h).padStart(2, "0")}`,
+                $time: `${String(time.m || 0).padStart(2, "0") === "00" ? "" : String(time.m || 0).padStart(2, "0") + ":"}${String(time.s).padStart(2, "0")}.${String(time.h).padStart(2, "0")}`,
                 $poolSize: timeObject.poolSize,
                 $points: timeObject.points,
                 $date: timeObject.date,
