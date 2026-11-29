@@ -71,15 +71,15 @@ export class SchemaRegexes {
 }
 
 export class PostRegexes {
-  static PostRegex = /<div\sclass="lp-box\sbox\d{1,2}[^>]">([\s\S]*?)<\/div>/gm;
+  static PostRegex = /(?<=<article[\s\S]*?>)[\s\S]*?(?=<\/article>)/gm;
 
-  static PostImageRegex = /<img[^>]*>/gm;
+  static PostImageRegex = /(?<=<img[\s\S]*?src=")[\s\S]*?(?=")/gm;
 
-  static PostImageSourceRegex = /src="[^"]*/gm;
+  static PostLinkRegex =
+    /(?<=<a class="post-thumbnail"[\S\s]*?href=")[\s\S]*?(?=")/gm;
 
-  static PostTitleRegexFromImage = /alt="[^"]*/gm;
+  static PostTitleRegex = /(?<=alt=")[\s\S]*?(?=")/gm;
 
-  static PostTitleRegexFromLink = /aria-label="[^"]*/gm;
   static PostDateRegex = /\d{4}\/\d{2}\/\d{2}/gm;
 }
 

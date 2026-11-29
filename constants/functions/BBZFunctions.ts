@@ -494,25 +494,15 @@ export async function enterMeet(wedstrijd: Wedstrijd, program: number[]) {
 
 export async function getPosts() {
   const page = await (await fetch("https://www.b-b-z.nl/")).text();
-  const posts = page.match(PostRegexes.PostRegex)!.map((post) => ({
-    image: post
-      .match(PostRegexes.PostImageRegex)![0]
-      .match(PostRegexes.PostImageSourceRegex)![0]
-      .replace('src="', ""),
-    link: post
-      .match(GeneralRegexes.HrefRegex)![0]
-      .replace('href="', "")
-      .replace('"', ""),
-    title:
-      post
-        .match(PostRegexes.PostTitleRegexFromLink)![0]
-        .replace('aria-label="', "")
-        .replace('"', "") ||
-      post
-        .match(PostRegexes.PostTitleRegexFromImage)![0]
-        .replace('alt="', "")
-        .replace('"', ""),
-  }));
+
+  const posts = page
+    .match(/<main[\s\S]*?>[\s\S]*?<\/main>/gm)![0]
+    .match(PostRegexes.PostRegex)!
+    .map((post) => ({
+      image: post.match(PostRegexes.PostImageRegex)![0].trim(),
+      link: post.match(PostRegexes.PostLinkRegex)![0].trim(),
+      title: post.match(PostRegexes.PostTitleRegex)![0].trim(),
+    }));
   return posts as Post[];
 }
 
