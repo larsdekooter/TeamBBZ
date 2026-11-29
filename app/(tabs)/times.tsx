@@ -196,7 +196,13 @@ export default function Times() {
                 }}
                 onPress={async () => {
                   const event = getRandomEvent();
-                  const time = `${Math.round(Math.random() * 60)}:${Math.round(Math.random() * 60)}.${Math.round(Math.random() * 100)}`;
+                  const time = `${Math.round(Math.random() * 60)}:${Math.round(
+                    Math.random() * 60,
+                  )
+                    .toString()
+                    .padStart(2, "0")}.${Math.round(Math.random() * 100)
+                    .toString()
+                    .padStart(2, "0")}`;
                   const poolSize = ["25m", "50m"][
                     Math.floor(Math.random() * 2)
                   ];
