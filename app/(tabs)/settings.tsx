@@ -23,6 +23,7 @@ import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import AbsoluteDropdown from "@/components/AbsoluteDropdown";
 import SegmentedControl from "@expo/ui/community/segmented-control";
 import { Picker } from "@expo/ui/community/picker";
+import { useTimes } from "@/constants/context/TimesContext";
 
 export default function Settings() {
   const colorScheme = useColorScheme();
@@ -32,6 +33,7 @@ export default function Settings() {
   );
   const [devModeChecked, setDevModeChecked] = useState(false);
   const [autoSaveTimesIndex, setAutoSaveTimesIndex] = useState(0);
+  const { refreshTimes } = useTimes();
 
   useFocusEffect(
     useCallback(() => {
@@ -163,6 +165,7 @@ export default function Settings() {
             <ButtonComponent
               onPress={async () => {
                 await TeamBBZSQLite.sql`DELETE FROM times WHERE id > 0`;
+                await refreshTimes();
               }}
               style={{ width: "90%", paddingVertical: 10, marginTop: 10 }}
               android_ripple={{

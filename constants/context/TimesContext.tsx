@@ -27,7 +27,6 @@ export function TimeProvider({ children }: { children: ReactNode }) {
   const refreshTimes = useCallback(async () => {
     if (!isReady) return;
     setTimes(await TeamBBZSQLite.sql<Time>`SELECT * FROM times`);
-    console.log("running", isReady);
   }, [isReady]);
 
   useEffect(() => {

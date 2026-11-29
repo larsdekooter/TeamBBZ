@@ -61,6 +61,7 @@ import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import Timer from "@/components/Timer";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { useTeamBBZSQLite } from "@/constants/context/TeamBBZSQLiteContext";
+import { useTimes } from "@/constants/context/TimesContext";
 
 export default function Club() {
   const [schema, setSchema] = useState(
@@ -215,6 +216,7 @@ function ResultsComponent({
   const [id, setId] = useState<string>("");
   const [results, setResults] = useState<Result[]>([]);
   const [resultsLoading, setResultsLoading] = useState("");
+  const { refreshTimes } = useTimes();
 
   return (
     <Fragment>
@@ -389,6 +391,7 @@ function ResultsComponent({
               onPress={async () => {
                 setResultsLoading(item.id);
                 setResults(await getResult(item.id));
+                await refreshTimes();
                 setResultsLoading("");
                 setId(item.id);
               }}
