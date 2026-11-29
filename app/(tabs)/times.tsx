@@ -936,7 +936,14 @@ function TimeTable({
         }}
         visible={deleteDialogVisible != null}
         title="Verwijder Tijd"
-        text={`Verwijder deze tijd (${deleteDialogVisible?.time}) voor ${deleteDialogVisible?.event}`}
+        text={`Verwijder deze tijd (${deleteDialogVisible?.time}) voor ${deleteDialogVisible?.event}?`}
+        colors={{
+          confirm:
+            colorScheme === "dark" ? Colors.DarkmodeRed : Colors.LightmodeRed,
+        }}
+        roles={{
+          confirm: "destructive",
+        }}
       />
       <View
         style={{

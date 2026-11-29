@@ -9,6 +9,7 @@ export default function Dialog({
   visible,
   onClose,
   onConfirm,
+  roles,
 }: DialogProps) {
   return (
     <Host style={{ flex: 1 }}>
@@ -18,8 +19,12 @@ export default function Dialog({
         onIsPresentedChange={visible ? onClose : undefined}
       >
         <Alert.Actions>
-          <Button label={confirmMessage} onPress={onConfirm} />
-          <Button label={dismissMessage} role="cancel" />
+          <Button
+            label={confirmMessage}
+            onPress={onConfirm}
+            role={roles?.confirm}
+          />
+          <Button label={dismissMessage} role={roles?.dismiss ?? "cancel"} />
         </Alert.Actions>
         <Alert.Message>
           <Text>{text}</Text>

@@ -1,4 +1,5 @@
 import { SwitchColors } from "@expo/ui/jetpack-compose";
+import { ButtonRole } from "@expo/ui/swift-ui";
 
 export enum SwimrakingEventId {
   "25m vrije slag" = 47,
@@ -120,4 +121,18 @@ export interface DialogProps {
   onClose: () => void;
   text: string;
   onConfirm: () => void;
+  /**
+   * * Android only
+   */
+  colors?: {
+    confirm?: Colors;
+    dismiss?: Colors;
+  };
+  /**
+   * * IOS Only
+   */
+  roles?: {
+    confirm?: ButtonRole;
+    dismiss?: ButtonRole;
+  };
 }

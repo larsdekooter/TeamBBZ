@@ -1,4 +1,4 @@
-import { DialogProps } from "@/constants/enums";
+import { Colors, DialogProps } from "@/constants/enums";
 import { AlertDialog, Host, Text, TextButton } from "@expo/ui/jetpack-compose";
 
 export default function Dialog({
@@ -9,6 +9,7 @@ export default function Dialog({
   visible,
   onClose,
   onConfirm,
+  colors,
 }: DialogProps) {
   return (
     <Host matchContents>
@@ -25,12 +26,12 @@ export default function Dialog({
           </AlertDialog.Text>
           <AlertDialog.ConfirmButton>
             <TextButton onClick={onConfirm}>
-              <Text>{confirmMessage}</Text>
+              <Text color={colors?.confirm}>{confirmMessage}</Text>
             </TextButton>
           </AlertDialog.ConfirmButton>
           <AlertDialog.DismissButton>
             <TextButton onClick={onClose}>
-              <Text>{dismissMessage}</Text>
+              <Text color={colors?.dismiss}>{dismissMessage}</Text>
             </TextButton>
           </AlertDialog.DismissButton>
         </AlertDialog>
