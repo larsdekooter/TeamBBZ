@@ -10,10 +10,12 @@ export default class TeamBBZSQLite {
     strings: TemplateStringsArray,
     ...values: unknown[]
   ) => SQLiteTaggedQuery<T>;
+  static isReady = false;
 
   constructor() {}
   static async prepare() {
     TeamBBZSQLite.db = await openDatabaseAsync("TeamBBZ");
     TeamBBZSQLite.sql = this.db.sql;
+    TeamBBZSQLite.isReady = true;
   }
 }
