@@ -57,6 +57,8 @@ import EvalComponent from "@/components/EvalComponent";
 import { Host, Picker } from "@expo/ui";
 import Dialog from "@/components/Dialog";
 import toDateString from "@/constants/functions/GeneralFunctions";
+import FontAwesome from "@react-native-vector-icons/fontawesome";
+import DateTimePicker from "@expo/ui/community/datetime-picker";
 
 export default function Times() {
   const [profile, setProfile] = useState<Profile | null>({} as Profile);
@@ -1035,314 +1037,350 @@ function InputTimesModal({
     s: 0,
     h: 0,
   });
+  const [datePickerShown, setDatePickerShown] = useState(false);
+  const [date, setDate] = useState(new Date());
+
   return (
-    <SwipeModal
-      visible={visible}
-      onClose={async () => {
-        await insertTimesStatement?.finalizeAsync();
-        onClose();
-        setSelectedStroke("Vlinderslag");
-      }}
-      height={Dimensions.get("window").height * 0.72}
-    >
-      <ScrollView>
-        <Text
-          style={[
-            textColor(colorScheme),
-            {
-              fontSize: 25,
-              fontWeight: "bold",
-              textAlign: "center",
-              marginBottom: 10,
-            },
-          ]}
-        >
-          Voer Tijd informatie in
-        </Text>
-        <View
-          style={{
-            justifyContent: "space-evenly",
-            flexDirection: "row",
-            alignItems: "flex-end",
+    <Fragment>
+      {datePickerShown && (
+        <DateTimePicker
+          value={date}
+          onValueChange={(_, selectedDate) => {
+            setDatePickerShown(false);
+            setDate(selectedDate);
+
+            setTimeObject({ ...timeObject, date: toDateString(selectedDate) });
           }}
-        >
-          <Host
-            matchContents={{ vertical: true }}
-            style={{ width: "35%" }}
-            seedColor={Colors.Orange}
+          onDismiss={() => setDatePickerShown(false)}
+          mode="date"
+          presentation="dialog"
+          accentColor={Colors.Orange}
+        />
+      )}
+      <SwipeModal
+        visible={visible}
+        onClose={async () => {
+          await insertTimesStatement?.finalizeAsync();
+          onClose();
+          setSelectedStroke("Vlinderslag");
+        }}
+        height={Dimensions.get("window").height * 0.73}
+      >
+        <ScrollView>
+          <Text
+            style={[
+              textColor(colorScheme),
+              {
+                fontSize: 25,
+                fontWeight: "bold",
+                textAlign: "center",
+                marginBottom: 10,
+              },
+            ]}
           >
-            <Picker
-              selectedValue={`${distance}m`}
-              onValueChange={(value) =>
-                setDistance(
-                  parseInt(value) as
-                    | 50
-                    | 100
-                    | 200
-                    | 300
-                    | 400
-                    | 800
-                    | 1500
-                    | 2000,
-                )
-              }
-            >
-              {(selectedStroke === "Vrije Slag"
-                ? [
-                    "25m",
-                    "50m",
-                    "100m",
-                    "200m",
-                    "400m",
-                    "800m",
-                    "1500m",
-                    "2000m",
-                  ]
-                : selectedStroke === "Wisselslag"
-                  ? ["100m", "200m", "300m", "400m"]
-                  : ["25m", "50m", "100m", "200m"]
-              ).map((distance) => (
-                <Picker.Item value={distance} label={distance} />
-              ))}
-            </Picker>
-          </Host>
-          <Host
-            matchContents={{ vertical: true }}
-            style={{ width: "45%" }}
-            seedColor={Colors.Orange}
+            Voer Tijd informatie in
+          </Text>
+          <View
+            style={{
+              justifyContent: "space-evenly",
+              flexDirection: "row",
+              alignItems: "flex-end",
+            }}
           >
-            <Picker
-              selectedValue={selectedStroke}
-              onValueChange={(value) => setSelectedStroke(value)}
+            <Host
+              matchContents={{ vertical: true }}
+              style={{ width: "35%" }}
+              seedColor={Colors.Orange}
             >
-              {[
-                "Vlinderslag",
-                "Rugslag",
-                "Schoolslag",
-                "Vrije Slag",
-                "Wisselslag",
-              ].map((event) => (
-                <Picker.Item label={event} value={event} />
-              ))}
-            </Picker>
-          </Host>
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-evenly",
-            marginVertical: 10,
-            alignItems: "center",
-            paddingHorizontal: 40,
-            marginHorizontal: -30,
-          }}
-        >
-          <Text style={[textColor(colorScheme)]}>Tijd</Text>
+              <Picker
+                selectedValue={`${distance}m`}
+                onValueChange={(value) =>
+                  setDistance(
+                    parseInt(value) as
+                      | 50
+                      | 100
+                      | 200
+                      | 300
+                      | 400
+                      | 800
+                      | 1500
+                      | 2000,
+                  )
+                }
+              >
+                {(selectedStroke === "Vrije Slag"
+                  ? [
+                      "25m",
+                      "50m",
+                      "100m",
+                      "200m",
+                      "400m",
+                      "800m",
+                      "1500m",
+                      "2000m",
+                    ]
+                  : selectedStroke === "Wisselslag"
+                    ? ["100m", "200m", "300m", "400m"]
+                    : ["25m", "50m", "100m", "200m"]
+                ).map((distance) => (
+                  <Picker.Item value={distance} label={distance} />
+                ))}
+              </Picker>
+            </Host>
+            <Host
+              matchContents={{ vertical: true }}
+              style={{ width: "45%" }}
+              seedColor={Colors.Orange}
+            >
+              <Picker
+                selectedValue={selectedStroke}
+                onValueChange={(value) => setSelectedStroke(value)}
+              >
+                {[
+                  "Vlinderslag",
+                  "Rugslag",
+                  "Schoolslag",
+                  "Vrije Slag",
+                  "Wisselslag",
+                ].map((event) => (
+                  <Picker.Item label={event} value={event} />
+                ))}
+              </Picker>
+            </Host>
+          </View>
           <View
             style={{
               flexDirection: "row",
-              justifyContent: "space-around",
-              alignItems: "flex-end",
-              gap: 10,
+              justifyContent: "space-evenly",
+              marginVertical: 10,
+              alignItems: "center",
+              paddingHorizontal: 40,
+              marginHorizontal: -30,
             }}
           >
-            <TextInputComponent
-              placeholder="m"
-              keyboardType="numeric"
-              style={{ width: 50, textAlign: "center" }}
-              onChangeText={(input) => setTime({ ...time, m: parseInt(input) })}
-              placeholderTextColor="#808080"
-            />
-            <Text
-              style={[
-                textColor(colorScheme),
-                { fontSize: 35, fontWeight: "bold" },
-              ]}
+            <Text style={[textColor(colorScheme)]}>Tijd</Text>
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-around",
+                alignItems: "flex-end",
+                gap: 10,
+              }}
             >
-              :
-            </Text>
-            <TextInputComponent
-              placeholder="s"
-              keyboardType="numeric"
-              style={{ width: 50, textAlign: "center" }}
-              onChangeText={(input) => setTime({ ...time, s: parseInt(input) })}
-              placeholderTextColor="#808080"
+              <TextInputComponent
+                placeholder="m"
+                keyboardType="numeric"
+                style={{ width: 50, textAlign: "center" }}
+                onChangeText={(input) =>
+                  setTime({ ...time, m: parseInt(input) })
+                }
+                placeholderTextColor="#808080"
+              />
+              <Text
+                style={[
+                  textColor(colorScheme),
+                  { fontSize: 35, fontWeight: "bold" },
+                ]}
+              >
+                :
+              </Text>
+              <TextInputComponent
+                placeholder="s"
+                keyboardType="numeric"
+                style={{ width: 50, textAlign: "center" }}
+                onChangeText={(input) =>
+                  setTime({ ...time, s: parseInt(input) })
+                }
+                placeholderTextColor="#808080"
+              />
+              <Text
+                style={[
+                  textColor(colorScheme),
+                  { fontSize: 35, fontWeight: "bold" },
+                ]}
+              >
+                .
+              </Text>
+              <TextInputComponent
+                placeholder="h"
+                keyboardType="numeric"
+                style={{ width: 50, textAlign: "center" }}
+                onChangeText={(input) =>
+                  setTime({ ...time, h: parseInt(input) })
+                }
+                placeholderTextColor="#808080"
+              />
+            </View>
+          </View>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-evenly",
+              alignItems: "center",
+              marginBottom: 10,
+              marginHorizontal: -75,
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>Kort bad (25m)</Text>
+            <CheckBox
+              onPress={() =>
+                setTimeObject({
+                  ...timeObject,
+                  poolSize: timeObject.poolSize === "25m" ? "50m" : "25m",
+                })
+              }
+              checked={timeObject.poolSize === "25m"}
             />
-            <Text
-              style={[
-                textColor(colorScheme),
-                { fontSize: 35, fontWeight: "bold" },
-              ]}
-            >
-              .
-            </Text>
+          </View>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-evenly",
+              alignItems: "center",
+              marginBottom: 10,
+              marginHorizontal: -75,
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>FINA Punten</Text>
             <TextInputComponent
-              placeholder="h"
               keyboardType="numeric"
               style={{ width: 50, textAlign: "center" }}
-              onChangeText={(input) => setTime({ ...time, h: parseInt(input) })}
+              onChangeText={(input) =>
+                setTimeObject({ ...timeObject, points: parseInt(input) })
+              }
               placeholderTextColor="#808080"
             />
           </View>
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-evenly",
-            alignItems: "center",
-            marginBottom: 10,
-            marginHorizontal: -75,
-          }}
-        >
-          <Text style={[textColor(colorScheme)]}>Kort bad (25m)</Text>
-          <CheckBox
-            onPress={() =>
-              setTimeObject({
-                ...timeObject,
-                poolSize: timeObject.poolSize === "25m" ? "50m" : "25m",
-              })
-            }
-            checked={timeObject.poolSize === "25m"}
-          />
-        </View>
-        <View
-          style={{
-            flexDirection: "row",
-            justifyContent: "space-evenly",
-            alignItems: "center",
-            marginBottom: 10,
-            marginHorizontal: -75,
-          }}
-        >
-          <Text style={[textColor(colorScheme)]}>FINA Punten</Text>
-          <TextInputComponent
-            keyboardType="numeric"
-            style={{ width: 50, textAlign: "center" }}
-            onChangeText={(input) =>
-              setTimeObject({ ...timeObject, points: parseInt(input) })
-            }
-            placeholderTextColor="#808080"
-          />
-        </View>
-        <View
-          style={{
-            alignItems: "center",
-            marginBottom: 10,
-            flexDirection: "row",
-            justifyContent: "space-between",
-            paddingHorizontal: 25,
-          }}
-        >
-          <Text style={[textColor(colorScheme)]}>Zwemmer</Text>
-          <TextInputComponent
-            placeholder="Zwemmer"
-            style={{ width: 150, textAlign: "center" }}
-            value={currentSwimmer}
-            onChangeText={(input) =>
-              setTimeObject({ ...timeObject, swimmer: input })
-            }
-            placeholderTextColor="#808080"
-          />
-        </View>
-        <View
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            marginBottom: 10,
-          }}
-        >
-          <TextInputComponent
-            placeholder="Datum (dd-mm-yyyy)"
-            style={{ width: 250, textAlign: "center" }}
-            keyboardType="numeric"
-            onChangeText={(input) =>
-              setTimeObject({ ...timeObject, date: input })
-            }
-            placeholderTextColor="#808080"
-          />
-        </View>
-        <View
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            marginBottom: 10,
-          }}
-        >
-          <TextInputComponent
-            placeholder="Wedstrijd"
-            style={{ width: 250, textAlign: "center" }}
-            onChangeText={(input) =>
-              setTimeObject({ ...timeObject, meet: input })
-            }
-            placeholderTextColor="#808080"
-          />
-        </View>
-        <View
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            marginBottom: 10,
-          }}
-        >
-          <TextInputComponent
-            placeholder="Locatie"
-            style={{ width: 250, textAlign: "center" }}
-            onChangeText={(input) =>
-              setTimeObject({ ...timeObject, location: input })
-            }
-            placeholderTextColor="#808080"
-          />
-        </View>
-        <ButtonComponent
-          onPress={async () => {
-            if (
-              !timeObject.points ||
-              !timeObject.poolSize ||
-              (!timeObject.swimmer && !currentSwimmer) ||
-              !time.h ||
-              !time.s ||
-              !insertTimesStatement
-            )
-              return console.log(
-                !timeObject.points,
-                !timeObject.poolSize,
-                !timeObject.swimmer && !currentSwimmer,
-                !time.h,
-                !time.s,
-                !insertTimesStatement,
-              );
+          <View
+            style={{
+              alignItems: "center",
+              marginBottom: 10,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              paddingHorizontal: 25,
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>Zwemmer</Text>
+            <TextInputComponent
+              placeholder="Zwemmer"
+              style={{ width: 150, textAlign: "center" }}
+              value={currentSwimmer}
+              onChangeText={(input) =>
+                setTimeObject({ ...timeObject, swimmer: input })
+              }
+              placeholderTextColor="#808080"
+            />
+          </View>
+          <View
+            style={{
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: 10,
+              flexDirection: "row",
+              paddingHorizontal: 25,
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>Datum</Text>
+            <ButtonComponent
+              style={{
+                backgroundColor:
+                  colorScheme === "dark"
+                    ? Colors.ModalDarkBackground
+                    : Colors.ModalLightBackground,
+                padding: 10,
+              }}
+              onPress={() => setDatePickerShown(true)}
+            >
+              <FontAwesome
+                name="calendar"
+                size={25}
+                color={textColor(colorScheme).color}
+              />
+            </ButtonComponent>
+          </View>
+          <View
+            style={{
+              justifyContent: "center",
+              alignItems: "center",
+              marginBottom: 10,
+            }}
+          >
+            <TextInputComponent
+              placeholder="Wedstrijd"
+              style={{ width: 250, textAlign: "center" }}
+              onChangeText={(input) =>
+                setTimeObject({ ...timeObject, meet: input })
+              }
+              placeholderTextColor="#808080"
+            />
+          </View>
+          <View
+            style={{
+              justifyContent: "center",
+              alignItems: "center",
+              marginBottom: 10,
+            }}
+          >
+            <TextInputComponent
+              placeholder="Locatie"
+              style={{ width: 250, textAlign: "center" }}
+              onChangeText={(input) =>
+                setTimeObject({ ...timeObject, location: input })
+              }
+              placeholderTextColor="#808080"
+            />
+          </View>
+          <ButtonComponent
+            onPress={async () => {
+              if (
+                !timeObject.points ||
+                !timeObject.poolSize ||
+                (!timeObject.swimmer && !currentSwimmer) ||
+                !time.h ||
+                !time.s ||
+                !insertTimesStatement
+              )
+                return console.log(
+                  !timeObject.points,
+                  !timeObject.poolSize,
+                  !timeObject.swimmer && !currentSwimmer,
+                  !time.h,
+                  !time.s,
+                  !insertTimesStatement,
+                );
 
-            try {
-              await insertTimesStatement.executeAsync({
-                $event: `${distance}m ${selectedStroke}`,
-                $time: `${String(time.m || 0).padStart(2, "0") === "00" ? "" : String(time.m || 0).padStart(2, "0") + ":"}${String(time.s).padStart(2, "0")}.${String(time.h).padStart(2, "0")}`,
-                $poolSize: timeObject.poolSize,
-                $points: timeObject.points,
-                $date: timeObject.date,
-                $meet: timeObject.meet,
-                $location: timeObject.location,
-                $swimmer: timeObject.swimmer ?? currentSwimmer,
-              } as any);
-            } finally {
-              await insertTimesStatement.finalizeAsync();
-              onClose();
-            }
-          }}
-          style={{
-            backgroundColor:
-              colorScheme === "dark"
-                ? Colors.ModalDarkBackground
-                : Colors.ModalLightBackground,
-            paddingVertical: 10,
-            marginHorizontal: 20,
-          }}
-        >
-          <Text style={[textColor(colorScheme), { fontWeight: "bold" }]}>
-            Voer in
-          </Text>
-        </ButtonComponent>
-      </ScrollView>
-    </SwipeModal>
+              try {
+                await insertTimesStatement.executeAsync({
+                  $event: `${distance}m ${selectedStroke}`,
+                  $time: `${String(time.m || 0) === "0" ? "" : String(time.m || 0) + ":"}${String(time.s).padStart(2, "0")}.${String(time.h).padStart(2, "0")}`,
+                  $poolSize: timeObject.poolSize,
+                  $points: timeObject.points,
+                  $date: timeObject.date,
+                  $meet: timeObject.meet,
+                  $location: timeObject.location,
+                  $swimmer: timeObject.swimmer ?? currentSwimmer,
+                } as any);
+              } finally {
+                await insertTimesStatement.finalizeAsync();
+                onClose();
+              }
+            }}
+            style={{
+              backgroundColor:
+                colorScheme === "dark"
+                  ? Colors.ModalDarkBackground
+                  : Colors.ModalLightBackground,
+              paddingVertical: 10,
+              marginHorizontal: 20,
+            }}
+          >
+            <Text style={[textColor(colorScheme), { fontWeight: "bold" }]}>
+              Voer in
+            </Text>
+          </ButtonComponent>
+        </ScrollView>
+      </SwipeModal>
+    </Fragment>
   );
 }
 

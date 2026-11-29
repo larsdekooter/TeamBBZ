@@ -142,5 +142,5 @@ export function getRandomEvent() {
 }
 
 export default function toDateString(date: Date) {
-  return `${date.getDay().toString().padStart(2, "0")}-${date.getMonth().toString().padStart(2, "0")}-${date.getFullYear()}`;
+  return `${date.getDate().toString().padStart(2, "0")}-${(date.getMonth() + 1).toString().padStart(2, "0")}-${date.getFullYear()}`;
 }
