@@ -73,7 +73,6 @@ export default function Times() {
   const [insertTimeStatement, setInsertTimeStatement] =
     useState<SQLiteStatement | null>(null);
   const { times, refreshTimes } = useTimes();
-  console.log(times);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [profileInput, setProfileInput] = useState<Profile>({} as Profile);
   const [usePointGraph, setUsePointGraph] = useState(false);
@@ -120,98 +119,97 @@ export default function Times() {
 
   if (profile) {
     return (
-      <TimeProvider>
-        <Page>
-          <InputTimesModal
-            onClose={() => setInputTimeModalVisible(false)}
-            visible={inputTimeModalVisible}
-            currentSwimmer={profile.username}
-            insertTimesStatement={insertTimeStatement}
-          />
-          <TimesHeader
-            profile={profile}
-            timesInputted={timesInputted}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
-            swimmerSelected={swimmerSelected}
-            setSwimmerSelected={setSwimmerSelected}
-            times={times}
-          />
-          {activeTab === Tabs.Input && (
-            <Fragment>
-              <ButtonComponent
-                onPress={async () => {
-                  setInputTimeModalVisible(true);
-                  setInsertTimeStatement(
-                    await TeamBBZSQLite.db.prepareAsync(
-                      "INSERT INTO times (event, time, poolSize, points, date, meet, location, swimmer) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer)",
-                    ),
-                  );
-                }}
-                style={{
-                  width: "95%",
-                  paddingVertical: 10,
-                  marginVertical: 10,
-                }}
-              >
-                <Text style={[textColor(colorScheme), { fontWeight: "bold" }]}>
-                  Voer tijden in
-                </Text>
-              </ButtonComponent>
-              <ButtonComponent
-                style={{ paddingVertical: 10, width: "95%" }}
-                onPress={async () => {
-                  setUploadLoading(true);
-                  try {
-                    const result = await getDocumentAsync({
-                      copyToCacheDirectory: true,
-                    });
-                    if (result.canceled) return setUploadLoading(false);
-                    const uri = result.assets[0].uri;
+      <Page>
+        <InputTimesModal
+          onClose={() => setInputTimeModalVisible(false)}
+          visible={inputTimeModalVisible}
+          currentSwimmer={profile.username}
+          insertTimesStatement={insertTimeStatement}
+        />
+        <TimesHeader
+          profile={profile}
+          timesInputted={timesInputted}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          swimmerSelected={swimmerSelected}
+          setSwimmerSelected={setSwimmerSelected}
+          times={times}
+        />
+        {activeTab === Tabs.Input && (
+          <Fragment>
+            <ButtonComponent
+              onPress={async () => {
+                setInputTimeModalVisible(true);
+                setInsertTimeStatement(
+                  await TeamBBZSQLite.db.prepareAsync(
+                    "INSERT INTO times (event, time, poolSize, points, date, meet, location, swimmer) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer)",
+                  ),
+                );
+              }}
+              style={{
+                width: "95%",
+                paddingVertical: 10,
+                marginVertical: 10,
+              }}
+            >
+              <Text style={[textColor(colorScheme), { fontWeight: "bold" }]}>
+                Voer tijden in
+              </Text>
+            </ButtonComponent>
+            <ButtonComponent
+              style={{ paddingVertical: 10, width: "95%" }}
+              onPress={async () => {
+                setUploadLoading(true);
+                try {
+                  const result = await getDocumentAsync({
+                    copyToCacheDirectory: true,
+                  });
+                  if (result.canceled) return setUploadLoading(false);
+                  const uri = result.assets[0].uri;
 
-                    const fileText = await handleFileUpload(
-                      uri,
-                      result.assets[0].name,
-                    );
-                    if (!fileText) return; //TODO: Show error.
-                    const ts = await handleTimeUpload(fileText);
-                    await refreshTimes();
-                    setUploadLoading(false);
-                    setTimesInputted(ts.length > 0);
-                  } catch (e) {
-                    console.error(e);
-                  }
+                  const fileText = await handleFileUpload(
+                    uri,
+                    result.assets[0].name,
+                  );
+                  if (!fileText) return; //TODO: Show error.
+                  const ts = await handleTimeUpload(fileText);
+                  await refreshTimes();
+                  setUploadLoading(false);
+                  setTimesInputted(ts.length > 0);
+                } catch (e) {
+                  console.error(e);
+                }
+              }}
+            >
+              <Text style={[textColor(colorScheme), { fontWeight: "bold" }]}>
+                Upload tijden
+              </Text>
+              {uploadLoading && <ActivityIndicator color={Colors.Orange} />}
+            </ButtonComponent>
+            {profile.devMode && (
+              <ButtonComponent
+                style={{
+                  paddingVertical: 10,
+                  width: "95%",
+                  marginVertical: 10,
+                  borderWidth: 2,
                 }}
-              >
-                <Text style={[textColor(colorScheme), { fontWeight: "bold" }]}>
-                  Upload tijden
-                </Text>
-                {uploadLoading && <ActivityIndicator color={Colors.Orange} />}
-              </ButtonComponent>
-              {profile.devMode && (
-                <ButtonComponent
-                  style={{
-                    paddingVertical: 10,
-                    width: "95%",
-                    marginVertical: 10,
-                    borderWidth: 2,
-                  }}
-                  onPress={async () => {
-                    const event = getRandomEvent();
-                    const time = `${Math.round(Math.random() * 60)}:${Math.round(Math.random() * 60)}.${Math.round(Math.random() * 100)}`;
-                    const poolSize = ["25m", "50m"][
-                      Math.floor(Math.random() * 2)
-                    ];
-                    const points = Math.round(Math.random() * 1000);
-                    const username = profile.username;
-                    const date = toDateString(
-                      new Date(Math.random() * Date.now()),
-                    );
-                    const meet = (Math.random() + 1).toString(36).substring(7);
-                    const location = (Math.random() + 1)
-                      .toString(36)
-                      .substring(7);
-                    await TeamBBZSQLite.sql`INSERT INTO times 
+                onPress={async () => {
+                  const event = getRandomEvent();
+                  const time = `${Math.round(Math.random() * 60)}:${Math.round(Math.random() * 60)}.${Math.round(Math.random() * 100)}`;
+                  const poolSize = ["25m", "50m"][
+                    Math.floor(Math.random() * 2)
+                  ];
+                  const points = Math.round(Math.random() * 1000);
+                  const username = profile.username;
+                  const date = toDateString(
+                    new Date(Math.random() * Date.now()),
+                  );
+                  const meet = (Math.random() + 1).toString(36).substring(7);
+                  const location = (Math.random() + 1)
+                    .toString(36)
+                    .substring(7);
+                  await TeamBBZSQLite.sql`INSERT INTO times 
                   (event, time, poolSize, points, swimmer, date, meet, location) 
                     VALUES (
                       ${event},
@@ -223,317 +221,310 @@ export default function Times() {
                       ${meet},
                       ${location}
                     )`;
-                    await refreshTimes();
-                    console.log({
-                      event,
-                      time,
-                      poolSize,
-                      points,
-                      username,
-                      date,
-                      meet,
-                      location,
-                    });
-                  }}
-                >
-                  <Text style={[textColor(colorScheme)]}>
-                    Maak een willekeurige tijd
-                  </Text>
-                </ButtonComponent>
-              )}
-              {!timesInputted && (
-                <Text
-                  style={{
-                    color: "grey",
-                    textAlign: "center",
-                    fontStyle: "italic",
-                  }}
-                >
-                  Je moet ten minste 1 tijd invullen om verder te kunnen gaan!
-                </Text>
-              )}
-            </Fragment>
-          )}
-          {activeTab === Tabs.Pbs && (
-            <TimeTable
-              times={times.filter((time) => time.swimmer === swimmerSelected)}
-              swimmerSelected={swimmerSelected}
-              profile={profile}
-            />
-          )}
-          {activeTab === Tabs.Speciality && (
-            <ScrollView
-              contentContainerStyle={{
-                justifyContent: "center",
-                alignItems: "center",
-                display: "flex",
-                marginTop: 150,
-              }}
-              nestedScrollEnabled
-            >
-              <RadarChart
-                size={300}
-                axes={["Vlinder", "Rug", "School", "Vrij", "Wissel"]}
-                rings={4}
-                fillColor={
-                  swimmerSelected === profile.username
-                    ? colorScheme === "light"
-                      ? Colors.TransparantLightOrange
-                      : Colors.TransparantDarkOrange
-                    : undefined
-                }
-                strokeColor={
-                  swimmerSelected === profile.username
-                    ? Colors.Orange
-                    : Colors.Blue
-                }
-                data={getSpecialityDataFromTimes(
-                  times.filter((time) => time.swimmer === swimmerSelected),
-                )}
-              />
-              <Text style={[textColor(colorScheme), { fontStyle: "italic" }]}>
-                Gemiddeld aantal punten:{" "}
-                {(
-                  times
-                    .filter(
-                      (time) =>
-                        time.swimmer === swimmerSelected && time.points > 0,
-                    )
-                    .filter(filterFastestFromArray)
-                    .reduce((acc, current) => acc + current.points, 0) /
-                  times
-                    .filter(
-                      (time) =>
-                        time.swimmer === swimmerSelected && time.points > 0,
-                    )
-                    .filter(filterFastestFromArray).length
-                ).toFixed(2)}
-              </Text>
-              <View
-                style={{
-                  width: "90%",
-                  height: 5,
-                  backgroundColor: "grey",
-                  borderRadius: 10,
-                  marginTop: 5,
-                  marginBottom: -10,
+                  await refreshTimes();
+                  console.log({
+                    event,
+                    time,
+                    poolSize,
+                    points,
+                    username,
+                    date,
+                    meet,
+                    location,
+                  });
                 }}
-              />
-              {selectedEvent.event &&
-                times.find(
-                  ({ event, poolSize, swimmer }) =>
-                    event === selectedEvent.event &&
-                    poolSize === selectedEvent.poolSize &&
-                    swimmer === swimmerSelected,
-                ) && (
-                  <Fragment>
-                    <LineChart
-                      data={times
-                        .filter(
-                          (time) =>
-                            time.swimmer === swimmerSelected &&
-                            time.event === selectedEvent.event &&
-                            time.poolSize === selectedEvent.poolSize,
-                        )
-                        .filter(isFastestFromYear)
-                        .sort(
-                          (a, b) =>
-                            parseInt(
-                              a.date?.match(DateRegexes.Number4Regex)?.[0] ??
-                                "0",
-                            ) -
-                            parseInt(
-                              b.date?.match(DateRegexes.Number4Regex)?.[0] ??
-                                "0",
-                            ),
-                        )
-                        .map((time, _, arr) =>
-                          usePointGraph
-                            ? time.points
-                            : getFastestFromArray(arr).time -
-                              convertTimestringToNumber(time.time),
-                        )}
-                      labels={times
-                        .filter(
-                          (time) =>
-                            time.swimmer === swimmerSelected &&
-                            time.event === selectedEvent.event &&
-                            time.poolSize === selectedEvent.poolSize,
-                        )
-                        .filter(isFastestFromYear)
-                        .sort(
-                          (a, b) =>
-                            parseInt(
-                              a.date?.match(DateRegexes.Number4Regex)?.[0] ??
-                                "0",
-                            ) -
-                            parseInt(
-                              b.date?.match(DateRegexes.Number4Regex)?.[0] ??
-                                "0",
-                            ),
-                        )
-                        .map(
-                          ({ date }) =>
-                            date?.match(DateRegexes.Number4Regex)![0] ?? "0000",
-                        )}
-                      size={{
-                        width: Dimensions.get("window").width,
-                        height: 300,
-                      }}
-                      lineColor={
-                        swimmerSelected === profile.username
-                          ? colorScheme === "light"
-                            ? "rgba(162,94,23,0.5)"
-                            : "rgba(162, 94, 23, 0.8)"
-                          : undefined
-                      }
-                      pointColor={
-                        swimmerSelected === profile.username
-                          ? Colors.Orange
-                          : Colors.Blue
-                      }
-                      displayDataLabels={(labelBefore) =>
+              >
+                <Text style={[textColor(colorScheme)]}>
+                  Maak een willekeurige tijd
+                </Text>
+              </ButtonComponent>
+            )}
+            {!timesInputted && (
+              <Text
+                style={{
+                  color: "grey",
+                  textAlign: "center",
+                  fontStyle: "italic",
+                }}
+              >
+                Je moet ten minste 1 tijd invullen om verder te kunnen gaan!
+              </Text>
+            )}
+          </Fragment>
+        )}
+        {activeTab === Tabs.Pbs && (
+          <TimeTable
+            times={times.filter((time) => time.swimmer === swimmerSelected)}
+            swimmerSelected={swimmerSelected}
+            profile={profile}
+          />
+        )}
+        {activeTab === Tabs.Speciality && (
+          <ScrollView
+            contentContainerStyle={{
+              justifyContent: "center",
+              alignItems: "center",
+              display: "flex",
+              marginTop: 150,
+            }}
+            nestedScrollEnabled
+          >
+            <RadarChart
+              size={300}
+              axes={["Vlinder", "Rug", "School", "Vrij", "Wissel"]}
+              rings={4}
+              fillColor={
+                swimmerSelected === profile.username
+                  ? colorScheme === "light"
+                    ? Colors.TransparantLightOrange
+                    : Colors.TransparantDarkOrange
+                  : undefined
+              }
+              strokeColor={
+                swimmerSelected === profile.username
+                  ? Colors.Orange
+                  : Colors.Blue
+              }
+              data={getSpecialityDataFromTimes(
+                times.filter((time) => time.swimmer === swimmerSelected),
+              )}
+            />
+            <Text style={[textColor(colorScheme), { fontStyle: "italic" }]}>
+              Gemiddeld aantal punten:{" "}
+              {(
+                times
+                  .filter(
+                    (time) =>
+                      time.swimmer === swimmerSelected && time.points > 0,
+                  )
+                  .filter(filterFastestFromArray)
+                  .reduce((acc, current) => acc + current.points, 0) /
+                times
+                  .filter(
+                    (time) =>
+                      time.swimmer === swimmerSelected && time.points > 0,
+                  )
+                  .filter(filterFastestFromArray).length
+              ).toFixed(2)}
+            </Text>
+            <View
+              style={{
+                width: "90%",
+                height: 5,
+                backgroundColor: "grey",
+                borderRadius: 10,
+                marginTop: 5,
+                marginBottom: -10,
+              }}
+            />
+            {selectedEvent.event &&
+              times.find(
+                ({ event, poolSize, swimmer }) =>
+                  event === selectedEvent.event &&
+                  poolSize === selectedEvent.poolSize &&
+                  swimmer === swimmerSelected,
+              ) && (
+                <Fragment>
+                  <LineChart
+                    data={times
+                      .filter(
+                        (time) =>
+                          time.swimmer === swimmerSelected &&
+                          time.event === selectedEvent.event &&
+                          time.poolSize === selectedEvent.poolSize,
+                      )
+                      .filter(isFastestFromYear)
+                      .sort(
+                        (a, b) =>
+                          parseInt(
+                            a.date?.match(DateRegexes.Number4Regex)?.[0] ?? "0",
+                          ) -
+                          parseInt(
+                            b.date?.match(DateRegexes.Number4Regex)?.[0] ?? "0",
+                          ),
+                      )
+                      .map((time, _, arr) =>
                         usePointGraph
-                          ? labelBefore
-                          : convertTimeNumberToString(
-                              getFastestFromArray(
-                                times.filter(
-                                  (time) =>
-                                    time.swimmer === swimmerSelected &&
-                                    time.event === selectedEvent.event &&
-                                    time.poolSize === selectedEvent.poolSize,
-                                ),
-                              ).time - parseFloat(labelBefore),
-                            )
-                      }
-                      yAxisLabel={usePointGraph ? "Punten" : "Tijd"}
-                    />
-                    <View style={{}} collapsable={false}>
-                      <Dropdown
-                        data={getEventComparisonEvents(times, swimmerSelected)}
-                        onPress={(item) => {
-                          const poolSize = item.includes("LC") ? "50m" : "25m";
-                          setSelectedEvent({
-                            event: item.replace(/\sLC|\sSC/gm, ""),
-                            poolSize,
-                          });
-                        }}
-                        renderItem={({ item, index }) => {
-                          return (
-                            <View
-                              key={index}
-                              style={{
-                                borderWidth: 1,
-                                borderColor: "grey",
-                                paddingVertical: 5,
-                                paddingHorizontal: 10,
-                                margin: 5,
-                                borderRadius: 6,
-                                backgroundColor:
-                                  colorScheme === "dark"
-                                    ? Colors.DarkBackground
-                                    : Colors.LightBackground,
-                              }}
-                            >
-                              <Text style={[textColor(colorScheme)]}>
-                                {item}
-                              </Text>
-                            </View>
-                          );
-                        }}
-                        dropdownStyle={{
-                          backgroundColor:
-                            colorScheme === "dark"
-                              ? Colors.DarkBackground
-                              : Colors.LightBackground,
-                        }}
-                        maxHeight={200}
-                      />
-                    </View>
-                    <Chip
-                      label="Gebruik World Aquatics punten"
-                      state={usePointGraph}
-                      onPress={() => setUsePointGraph(!usePointGraph)}
-                      style={{ marginTop: 20 }}
-                    />
-                    <View
-                      style={{
-                        width: "90%",
-                        height: 5,
-                        backgroundColor: "grey",
-                        borderRadius: 10,
-                        marginTop: 10,
-                        marginBottom: -10,
+                          ? time.points
+                          : getFastestFromArray(arr).time -
+                            convertTimestringToNumber(time.time),
+                      )}
+                    labels={times
+                      .filter(
+                        (time) =>
+                          time.swimmer === swimmerSelected &&
+                          time.event === selectedEvent.event &&
+                          time.poolSize === selectedEvent.poolSize,
+                      )
+                      .filter(isFastestFromYear)
+                      .sort(
+                        (a, b) =>
+                          parseInt(
+                            a.date?.match(DateRegexes.Number4Regex)?.[0] ?? "0",
+                          ) -
+                          parseInt(
+                            b.date?.match(DateRegexes.Number4Regex)?.[0] ?? "0",
+                          ),
+                      )
+                      .map(
+                        ({ date }) =>
+                          date?.match(DateRegexes.Number4Regex)![0] ?? "0000",
+                      )}
+                    size={{
+                      width: Dimensions.get("window").width,
+                      height: 300,
+                    }}
+                    lineColor={
+                      swimmerSelected === profile.username
+                        ? colorScheme === "light"
+                          ? "rgba(162,94,23,0.5)"
+                          : "rgba(162, 94, 23, 0.8)"
+                        : undefined
+                    }
+                    pointColor={
+                      swimmerSelected === profile.username
+                        ? Colors.Orange
+                        : Colors.Blue
+                    }
+                    displayDataLabels={(labelBefore) =>
+                      usePointGraph
+                        ? labelBefore
+                        : convertTimeNumberToString(
+                            getFastestFromArray(
+                              times.filter(
+                                (time) =>
+                                  time.swimmer === swimmerSelected &&
+                                  time.event === selectedEvent.event &&
+                                  time.poolSize === selectedEvent.poolSize,
+                              ),
+                            ).time - parseFloat(labelBefore),
+                          )
+                    }
+                    yAxisLabel={usePointGraph ? "Punten" : "Tijd"}
+                  />
+                  <View style={{}} collapsable={false}>
+                    <Dropdown
+                      data={getEventComparisonEvents(times, swimmerSelected)}
+                      onPress={(item) => {
+                        const poolSize = item.includes("LC") ? "50m" : "25m";
+                        setSelectedEvent({
+                          event: item.replace(/\sLC|\sSC/gm, ""),
+                          poolSize,
+                        });
                       }}
+                      renderItem={({ item, index }) => {
+                        return (
+                          <View
+                            key={index}
+                            style={{
+                              borderWidth: 1,
+                              borderColor: "grey",
+                              paddingVertical: 5,
+                              paddingHorizontal: 10,
+                              margin: 5,
+                              borderRadius: 6,
+                              backgroundColor:
+                                colorScheme === "dark"
+                                  ? Colors.DarkBackground
+                                  : Colors.LightBackground,
+                            }}
+                          >
+                            <Text style={[textColor(colorScheme)]}>{item}</Text>
+                          </View>
+                        );
+                      }}
+                      dropdownStyle={{
+                        backgroundColor:
+                          colorScheme === "dark"
+                            ? Colors.DarkBackground
+                            : Colors.LightBackground,
+                      }}
+                      maxHeight={200}
                     />
-                  </Fragment>
-                )}
+                  </View>
+                  <Chip
+                    label="Gebruik World Aquatics punten"
+                    state={usePointGraph}
+                    onPress={() => setUsePointGraph(!usePointGraph)}
+                    style={{ marginTop: 20 }}
+                  />
+                  <View
+                    style={{
+                      width: "90%",
+                      height: 5,
+                      backgroundColor: "grey",
+                      borderRadius: 10,
+                      marginTop: 10,
+                      marginBottom: -10,
+                    }}
+                  />
+                </Fragment>
+              )}
 
-              <LineChart
-                data={
-                  useAverageTimeGraph
-                    ? Object.values(
-                        yearProgress(
-                          times.filter(
-                            (time) => time.swimmer === swimmerSelected,
-                          ),
-                        ).yearTimes,
-                      )
-                    : Object.values(
-                        yearProgress(
-                          times.filter(
-                            (time) => time.swimmer === swimmerSelected,
-                          ),
-                        ).yearPoints,
-                      )
-                }
-                labels={
-                  useAverageTimeGraph
-                    ? Object.keys(
-                        yearProgress(
-                          times.filter(
-                            (time) => time.swimmer === swimmerSelected,
-                          ),
-                        ).yearTimes,
-                      )
-                    : Object.keys(
-                        yearProgress(
-                          times.filter(
-                            (time) => time.swimmer === swimmerSelected,
-                          ),
-                        ).yearPoints,
-                      )
-                }
-                size={{ width: Dimensions.get("window").width, height: 300 }}
-                lineColor={
-                  swimmerSelected === profile.username
-                    ? colorScheme === "light"
-                      ? "rgba(162,94,23,0.5)"
-                      : "rgba(162, 94, 23, 0.8)"
-                    : undefined
-                }
-                pointColor={
-                  swimmerSelected === profile.username
-                    ? Colors.Orange
-                    : Colors.Blue
-                }
-                displayDataLabels={(labelBefore) =>
-                  useAverageTimeGraph
-                    ? convertTimeNumberToString(labelBefore)
-                    : labelBefore
-                }
-                yAxisLabel={useAverageTimeGraph ? "Tijd" : "Punten"}
-              />
-              <Chip
-                label="Gebruik gemiddelde tijd / 100m"
-                onPress={() => setUseAverageTimeGraph(!useAverageTimeGraph)}
-                state={useAverageTimeGraph}
-              />
-              <View style={{ height: 500 }} />
-            </ScrollView>
-          )}
-        </Page>
-      </TimeProvider>
+            <LineChart
+              data={
+                useAverageTimeGraph
+                  ? Object.values(
+                      yearProgress(
+                        times.filter(
+                          (time) => time.swimmer === swimmerSelected,
+                        ),
+                      ).yearTimes,
+                    )
+                  : Object.values(
+                      yearProgress(
+                        times.filter(
+                          (time) => time.swimmer === swimmerSelected,
+                        ),
+                      ).yearPoints,
+                    )
+              }
+              labels={
+                useAverageTimeGraph
+                  ? Object.keys(
+                      yearProgress(
+                        times.filter(
+                          (time) => time.swimmer === swimmerSelected,
+                        ),
+                      ).yearTimes,
+                    )
+                  : Object.keys(
+                      yearProgress(
+                        times.filter(
+                          (time) => time.swimmer === swimmerSelected,
+                        ),
+                      ).yearPoints,
+                    )
+              }
+              size={{ width: Dimensions.get("window").width, height: 300 }}
+              lineColor={
+                swimmerSelected === profile.username
+                  ? colorScheme === "light"
+                    ? "rgba(162,94,23,0.5)"
+                    : "rgba(162, 94, 23, 0.8)"
+                  : undefined
+              }
+              pointColor={
+                swimmerSelected === profile.username
+                  ? Colors.Orange
+                  : Colors.Blue
+              }
+              displayDataLabels={(labelBefore) =>
+                useAverageTimeGraph
+                  ? convertTimeNumberToString(labelBefore)
+                  : labelBefore
+              }
+              yAxisLabel={useAverageTimeGraph ? "Tijd" : "Punten"}
+            />
+            <Chip
+              label="Gebruik gemiddelde tijd / 100m"
+              onPress={() => setUseAverageTimeGraph(!useAverageTimeGraph)}
+              state={useAverageTimeGraph}
+            />
+            <View style={{ height: 500 }} />
+          </ScrollView>
+        )}
+      </Page>
     );
   } else
     return (
@@ -1032,6 +1023,7 @@ function InputTimesModal({
   currentSwimmer: string;
   insertTimesStatement: SQLiteStatement | null;
 }) {
+  const { refreshTimes } = useTimes();
   const colorScheme = useColorScheme();
   const [selectedStroke, setSelectedStroke] = useState<
     "Vlinderslag" | "Rugslag" | "Schoolslag" | "Vrije Slag" | "Wisselslag"
@@ -1373,6 +1365,7 @@ function InputTimesModal({
                 } as any);
               } finally {
                 await insertTimesStatement.finalizeAsync();
+                await refreshTimes();
                 onClose();
               }
             }}
