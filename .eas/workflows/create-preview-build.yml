@@ -1,0 +1,20 @@
+name: Create Android APK and IOS Simulator Build
+
+on:
+  push:
+    tags:
+      - release/*
+
+jobs:
+  build_android:
+    type: build
+    params:
+      platform: android
+      profile: preview
+    environment: preview
+  build_ios:
+    type: build
+    params:
+      platform: ios
+      profile: preview
+    environment: preview
