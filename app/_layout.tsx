@@ -9,6 +9,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { TeamBBZSQLiteProvider } from "@/constants/context/TeamBBZSQLiteContext";
 import * as Updates from "expo-updates";
 import { TimeProvider } from "@/constants/context/TimesContext";
+import { ProfileProvider } from "@/constants/context/ProfileContext";
 
 export default function Layout() {
   if (process.env.APP_VARIANT !== "development") {
@@ -49,18 +50,20 @@ export default function Layout() {
   return (
     <TeamBBZSQLiteProvider>
       <TimeProvider>
-        <Stack
-          screenOptions={{
-            contentStyle: {
-              backgroundColor:
-                colorScheme === "dark"
-                  ? Colors.DarkBackground
-                  : Colors.LightBackground,
-            },
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        </Stack>
+        <ProfileProvider>
+          <Stack
+            screenOptions={{
+              contentStyle: {
+                backgroundColor:
+                  colorScheme === "dark"
+                    ? Colors.DarkBackground
+                    : Colors.LightBackground,
+              },
+            }}
+          >
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          </Stack>
+        </ProfileProvider>
       </TimeProvider>
     </TeamBBZSQLiteProvider>
   );

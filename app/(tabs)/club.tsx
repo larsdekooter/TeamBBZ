@@ -13,6 +13,7 @@ import {
   getSchemaData,
   getWedstrijdData,
   isImprovement,
+  logAndReturn,
   textColor,
   time,
 } from "@/constants/functions";
@@ -62,6 +63,7 @@ import Timer from "@/components/Timer";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { useTeamBBZSQLite } from "@/constants/context/TeamBBZSQLiteContext";
 import { useTimes } from "@/constants/context/TimesContext";
+import { useProfile } from "@/constants/context/ProfileContext";
 
 export default function Club() {
   const [schema, setSchema] = useState(
@@ -218,6 +220,7 @@ function ResultsComponent({
   const [resultsLoading, setResultsLoading] = useState("");
   const { refreshTimes } = useTimes();
   const [resultLoadingTime, setResultLoadingTime] = useState("0");
+  const { profile } = useProfile();
 
   return (
     <Fragment>
@@ -368,14 +371,16 @@ function ResultsComponent({
           )}
           style={{ height: "100%" }}
         />
-        <Text
-          style={[
-            { color: colorScheme === "dark" ? "lightgray" : "darkgrey" },
-            { fontStyle: "italic" },
-          ]}
-        >
-          {resultLoadingTime}
-        </Text>
+        {profile?.devMode === 1 && (
+          <Text
+            style={[
+              { color: colorScheme === "dark" ? "lightgray" : "darkgrey" },
+              { fontStyle: "italic" },
+            ]}
+          >
+            {resultLoadingTime}
+          </Text>
+        )}
       </SwipeModal>
       <SectionComponent title="Resultaten" loading={loading}>
         <FlatList

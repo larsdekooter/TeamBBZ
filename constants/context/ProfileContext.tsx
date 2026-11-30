@@ -1,0 +1,46 @@
+import {
+  ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { Profile } from "../enums";
+import { useTeamBBZSQLite } from "./TeamBBZSQLiteContext";
+import TeamBBZSQLite from "../TeamBBZSQLite";
+
+interface ProfileContextType {
+  profile: Profile | null;
+  refreshProfile: () => Promise<void>;
+}
+
+const ProfileContext = createContext<ProfileContextType>({
+  profile: null,
+  refreshProfile: async () => {},
+});
+
+export function ProfileProvider({ children }: { children: ReactNode }) {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const { isReady } = useTeamBBZSQLite();
+
+  const refreshProfile = useCallback(async () => {
+    if (!isReady) return;
+    const pr = await TeamBBZSQLite.db.getFirstAsync<Profile>(
+      "SELECT * FROM profile",
+    );
+    setProfile(pr);
+  }, [isReady]);
+
+  useEffect(() => {
+    refreshProfile();
+  }, [refreshProfile]);
+
+  return (
+    <ProfileContext.Provider value={{ profile, refreshProfile }}>
+      {children}
+    </ProfileContext.Provider>
+  );
+}
+
+export const useProfile = () => useContext(ProfileContext);

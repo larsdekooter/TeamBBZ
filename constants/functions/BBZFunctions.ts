@@ -50,8 +50,6 @@ export async function getResult(id: string) {
   }
   const data = [] as Result[];
 
-  console.log(personTables);
-
   for (const table of personTables) {
     const personMatches = table.person.match(
       /(?<=<em\sid=f9>)[\s\S]*?(?=<\/td>)/gm,

@@ -60,9 +60,10 @@ import toDateString from "@/constants/functions/GeneralFunctions";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { TimeProvider, useTimes } from "@/constants/context/TimesContext";
+import { useProfile } from "@/constants/context/ProfileContext";
 
 export default function Times() {
-  const [profile, setProfile] = useState<Profile | null>({} as Profile);
+  const { profile, refreshProfile } = useProfile();
   const [swimmerSelected, setSwimmerSelected] = useState("");
   const [timesInputted, setTimesInputted] = useState(false);
   const colorScheme = useColorScheme();
@@ -85,18 +86,16 @@ export default function Times() {
   useFocusEffect(
     useCallback(() => {
       const asyncer = async () => {
-        const pr = await TeamBBZSQLite.db.getFirstAsync<Profile>(
-          "SELECT * FROM profile",
-        );
-
-        setProfile(pr);
-        setSwimmerSelected(pr?.username ?? "");
+        setSwimmerSelected(profile?.username ?? "");
         setTimesInputted(
           !!(await TeamBBZSQLite.db.getFirstAsync<Time>("SELECT * FROM times")),
         );
 
-        if (pr && times.length > 0) {
-          const comparisonEvents = getEventComparisonEvents(times, pr.username);
+        if (profile && times.length > 0) {
+          const comparisonEvents = getEventComparisonEvents(
+            times,
+            profile.username,
+          );
           if (comparisonEvents.length === 0) return;
           setSelectedEvent({
             event: comparisonEvents[0].substring(
@@ -555,11 +554,8 @@ export default function Times() {
         <ButtonComponent
           onPress={async () => {
             await TeamBBZSQLite.sql`INSERT INTO profile (username, email, birthdate, club, country) VALUES (${profileInput.username.trim()}, ${profileInput.email.trim()}, 'NONE', 'NONE', 'NONE')`;
-            const pr = await TeamBBZSQLite.db.getFirstAsync<Profile>(
-              "SELECT * FROM profile",
-            );
-            setProfile(pr);
-            setSwimmerSelected(pr?.username ?? "");
+            await refreshProfile();
+            setSwimmerSelected(profileInput.username.trim() ?? "");
           }}
           style={{ paddingVertical: 10, width: "95%" }}
         >

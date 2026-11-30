@@ -24,39 +24,14 @@ import AbsoluteDropdown from "@/components/AbsoluteDropdown";
 import SegmentedControl from "@expo/ui/community/segmented-control";
 import { Picker } from "@expo/ui/community/picker";
 import { useTimes } from "@/constants/context/TimesContext";
+import { useProfile } from "@/constants/context/ProfileContext";
 
 export default function Settings() {
   const colorScheme = useColorScheme();
-  const [swimmers, setSwimmers] = useState<string[]>([]);
-  const [profile, setProfile] = useState<Profile | { username: ""; email: "" }>(
-    { username: "", email: "" },
-  );
-  const [devModeChecked, setDevModeChecked] = useState(false);
-  const [autoSaveTimesIndex, setAutoSaveTimesIndex] = useState(0);
-  const { refreshTimes } = useTimes();
+  const { refreshTimes, times } = useTimes();
+  const { refreshProfile, profile } = useProfile();
 
-  useFocusEffect(
-    useCallback(() => {
-      const getUsername = async () => {
-        const profileDB = await TeamBBZSQLite.db.getFirstAsync<Profile>(
-          "SELECT * FROM profile",
-        );
-        if (profileDB) {
-          setProfile(profileDB);
-          setDevModeChecked(profileDB.devMode === 1);
-          setAutoSaveTimesIndex(
-            profileDB.autoSaveTimes ? profileDB.autoSaveTimes : 0,
-          );
-        }
-        const times = await TeamBBZSQLite.sql<Time>`SELECT * FROM times`;
-        const sws = times.map((time) => time.swimmer).filter(filterDuplicates);
-        setSwimmers(sws.filter((s) => s !== profileDB?.username));
-      };
-      getUsername();
-    }, []),
-  );
-
-  if (profile.username.length > 0) {
+  if (profile && profile.username.length > 0) {
     return (
       <Page>
         <View
@@ -94,7 +69,7 @@ export default function Settings() {
             <ButtonComponent
               onPress={async () => {
                 await TeamBBZSQLite.sql`DELETE FROM profile WHERE id = 1`;
-                setProfile({ username: "", email: "" });
+                await refreshProfile();
               }}
               style={{
                 paddingHorizontal: 15,
@@ -143,6 +118,7 @@ export default function Settings() {
               Appearance.setColorScheme(
                 colorScheme === "light" ? "dark" : "light",
               );
+              await refreshProfile();
             }}
           >
             <Text style={[textColor(colorScheme)]}>Thema</Text>
@@ -196,10 +172,10 @@ export default function Settings() {
             <SegmentedControl
               appearance={colorScheme ?? "light"}
               values={["Nooit", "Bijwerken", "Altijd"]}
-              selectedIndex={autoSaveTimesIndex}
+              selectedIndex={profile.autoSaveTimes}
               onChange={async (event) => {
                 await TeamBBZSQLite.sql`UPDATE profile SET autoSaveTimes = ${event.nativeEvent.selectedSegmentIndex} WHERE id = 1`;
-                setAutoSaveTimesIndex(event.nativeEvent.selectedSegmentIndex);
+                await refreshProfile();
               }}
             />
           </View>
@@ -220,10 +196,10 @@ export default function Settings() {
             </Text>
             <Switch
               onCheckedChange={async () => {
-                await TeamBBZSQLite.sql`UPDATE profile SET devMode = ${devModeChecked ? 0 : 1} WHERE id = 1`;
-                setDevModeChecked((prev) => !prev);
+                await TeamBBZSQLite.sql`UPDATE profile SET devMode = ${profile.devMode === 1 ? 0 : 1} WHERE id = 1`;
+                await refreshProfile();
               }}
-              value={devModeChecked}
+              value={profile.devMode === 1}
               colors={{
                 checkedTrackColor:
                   colorScheme === "dark"
