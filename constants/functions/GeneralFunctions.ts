@@ -42,15 +42,18 @@ export function wait(duration: number) {
   });
 }
 
-export async function time<T>(
+export async function time<T, S extends boolean = false>(
   func: () => Promise<T>,
   name?: string,
-): Promise<T> {
+  returnTime?: S,
+): Promise<S extends true ? { value: T; elapsed: string } : T> {
   const start = Date.now();
   const value = await func();
   const elapsed = Date.now() - start;
-  console.log(elapsed / 1000 + "s " + (name ?? func.name));
-  return value;
+  !returnTime ? console.log(elapsed / 1000 + "s " + (name ?? func.name)) : null;
+  const result = returnTime ? { value, elapsed: elapsed / 1000 + "s" } : value;
+
+  return result as S extends true ? { value: T; elapsed: string } : T;
 }
 
 export function percentageColor(

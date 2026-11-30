@@ -217,6 +217,7 @@ function ResultsComponent({
   const [results, setResults] = useState<Result[]>([]);
   const [resultsLoading, setResultsLoading] = useState("");
   const { refreshTimes } = useTimes();
+  const [resultLoadingTime, setResultLoadingTime] = useState("0");
 
   return (
     <Fragment>
@@ -367,6 +368,14 @@ function ResultsComponent({
           )}
           style={{ height: "100%" }}
         />
+        <Text
+          style={[
+            { color: colorScheme === "dark" ? "lightgray" : "darkgrey" },
+            { fontStyle: "italic" },
+          ]}
+        >
+          {resultLoadingTime}
+        </Text>
       </SwipeModal>
       <SectionComponent title="Resultaten" loading={loading}>
         <FlatList
@@ -390,7 +399,13 @@ function ResultsComponent({
               }}
               onPress={async () => {
                 setResultsLoading(item.id);
-                setResults(await getResult(item.id));
+                const res = await time(
+                  async () => await getResult(item.id),
+                  "total",
+                  true,
+                );
+                setResults(res.value);
+                setResultLoadingTime(res.elapsed);
                 await refreshTimes();
                 setResultsLoading("");
                 setId(item.id);

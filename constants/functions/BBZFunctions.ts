@@ -22,26 +22,49 @@ import { AutoSaveTime, Profile, Time } from "../enums";
 import TeamBBZSQLite from "../TeamBBZSQLite";
 import { formatEvent } from "./TimeFunctions";
 
-export async function getResult(id: string): Promise<Result[]> {
+export async function getResult(id: string) {
   const page = await fetch(
     "https://www.b-b-z.nl/zwemmen/uitslagen/?id=" + id,
   ).then((res) => res.text());
 
-  const data = [];
-
-  const personTables = page
+  const pageRows = page
     .match(
-      /<table[\s\S]*?>[\s\S]*?<\/table>[\s\S]*?<table[\s\S]*?>[\s\S]*?<\/table>[\s\S]*?<table[\s\S]*?>[\s\S]*?<\/table>/gm,
-    )!
-    .toSpliced(0, 2);
+      /<main id="site-content" class="wpi-section" role="main">[\s\S]*?<\/main>/gm,
+    )![0]
+    .split("\n");
+
+  const personRows = pageRows.filter(
+    (row) => (row.match(/>\d{1,2}-\d{1,2}-\d{4}</gm)?.length ?? 0) > 0,
+  );
+  const timeRows = pageRows.filter(
+    (row) =>
+      !row.includes("Gemiddelde prestatie") &&
+      (row.match(
+        /\d{2,4}\s(wisselslag|vlinderslag|rugslag|schoolslag|vrije slag)/gm,
+      )?.length ?? 0) > 0,
+  );
+
+  const personTables = [] as { person: string; times: string }[];
+  for (let i = 0; i < personRows.length; i++) {
+    personTables[i] = { person: personRows[i], times: timeRows[i] };
+  }
+  const data = [] as Result[];
+
+  console.log(personTables);
 
   for (const table of personTables) {
-    const textMatches = table.match(/(?<=<em id=f9>)[\s\S]*?(?=<\/td>)/gm)!;
+    const personMatches = table.person.match(
+      /(?<=<em\sid=f9>)[\s\S]*?(?=<\/td>)/gm,
+    )!;
+    const timeMatches = table.times.match(
+      /(?<=<em\sid=f9>)[\s\S]*?(?=<\/td>)/gm,
+    )!;
+
     const obj = {
-      name: textMatches[0],
-      birtDate: textMatches[1],
-      id: textMatches[2],
-      team: textMatches[3],
+      name: personMatches[0],
+      birtDate: personMatches[1],
+      id: personMatches[2],
+      team: personMatches[3],
       events: [] as string[],
       places: [] as string[],
       times: [] as string[],
@@ -49,26 +72,27 @@ export async function getResult(id: string): Promise<Result[]> {
       percentages: [] as string[],
       points: [] as string[],
     };
-    textMatches[4]
-      .split("<br>")
-      .forEach((m, i) => (obj.events[i] = formatEvent(m)));
-    table
+
+    timeMatches[0].split("<br>").forEach((m, i) => (obj.events[i] = m));
+
+    table.times
       .match(/(?<=<td align=right width=4%>)[\s\S]*?(?=<\/td>)/gm)![0]
       .match(/<[\s\S]*?>\d*/gm)!
       .forEach(
         (m, i) =>
           (obj.places[i] = m.replace("<br>", "").replace("<em id=f9>", "")),
       );
-    textMatches[6].split("<br>").forEach((m, i) => (obj.times[i] = m));
-    textMatches[7].split("<br>").forEach(
+
+    timeMatches[2].split("<br>").forEach((m, i) => (obj.times[i] = m));
+    timeMatches[3].split("<br>").forEach(
       (m, i) =>
         (obj.pbs[i] = m
           .replace("<i>", "")
           .replace("</i>", "")
           .replace(/&#8211;/gm, "-")),
     );
-    textMatches[8].split("<br>").forEach((m, i) => (obj.percentages[i] = m));
-    textMatches[textMatches.length - 1]
+    timeMatches[4].split("<br>").forEach((m, i) => (obj.percentages[i] = m));
+    timeMatches[5]
       .split("<br>")
       .forEach((m, i) =>
         m.length > 0 ? (obj.points[i] = m.replace(/[^\d]/gm, "")) : null,
