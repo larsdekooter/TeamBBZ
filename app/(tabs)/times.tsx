@@ -1285,6 +1285,7 @@ function InputTimesModal({
               paddingHorizontal: 25,
             }}
           >
+            <Text style={[textColor(colorScheme)]}>Datum</Text>
             {(datePickerShown || Platform.OS === "ios") && (
               <DateTimePicker
                 value={date}
@@ -1301,10 +1302,11 @@ function InputTimesModal({
                 mode="date"
                 presentation={Platform.OS === "android" ? "dialog" : "inline"}
                 accentColor={Colors.Orange}
-                style={{ position: "absolute" }}
+                style={{
+                  position: Platform.OS === "android" ? "absolute" : "relative",
+                }}
               />
             )}
-            <Text style={[textColor(colorScheme)]}>Datum</Text>
             {Platform.OS === "android" && (
               <ButtonComponent
                 style={{
