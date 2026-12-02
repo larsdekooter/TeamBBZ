@@ -39,6 +39,7 @@ import {
   ActivityIndicator,
   Dimensions,
   FlatList,
+  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -1061,21 +1062,6 @@ function InputTimesModal({
 
   return (
     <Fragment>
-      {datePickerShown && (
-        <DateTimePicker
-          value={date}
-          onValueChange={(_, selectedDate) => {
-            setDatePickerShown(false);
-            setDate(selectedDate);
-
-            setTimeObject({ ...timeObject, date: toDateString(selectedDate) });
-          }}
-          onDismiss={() => setDatePickerShown(false)}
-          mode="date"
-          presentation="dialog"
-          accentColor={Colors.Orange}
-        />
-      )}
       <SwipeModal
         visible={visible}
         onClose={async () => {
@@ -1299,23 +1285,44 @@ function InputTimesModal({
               paddingHorizontal: 25,
             }}
           >
-            <Text style={[textColor(colorScheme)]}>Datum</Text>
-            <ButtonComponent
-              style={{
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? Colors.ModalDarkBackground
-                    : Colors.ModalLightBackground,
-                padding: 10,
-              }}
-              onPress={() => setDatePickerShown(true)}
-            >
-              <FontAwesome
-                name="calendar"
-                size={25}
-                color={textColor(colorScheme).color}
+            {(datePickerShown || Platform.OS === "ios") && (
+              <DateTimePicker
+                value={date}
+                onValueChange={(_, selectedDate) => {
+                  setDatePickerShown(false);
+                  setDate(selectedDate);
+
+                  setTimeObject({
+                    ...timeObject,
+                    date: toDateString(selectedDate),
+                  });
+                }}
+                onDismiss={() => setDatePickerShown(false)}
+                mode="date"
+                presentation={Platform.OS === "android" ? "dialog" : "inline"}
+                accentColor={Colors.Orange}
+                style={{ position: "absolute" }}
               />
-            </ButtonComponent>
+            )}
+            <Text style={[textColor(colorScheme)]}>Datum</Text>
+            {Platform.OS === "android" && (
+              <ButtonComponent
+                style={{
+                  backgroundColor:
+                    colorScheme === "dark"
+                      ? Colors.ModalDarkBackground
+                      : Colors.ModalLightBackground,
+                  padding: 10,
+                }}
+                onPress={() => setDatePickerShown(true)}
+              >
+                <FontAwesome
+                  name="calendar"
+                  size={25}
+                  color={textColor(colorScheme).color}
+                />
+              </ButtonComponent>
+            )}
           </View>
           <View
             style={{
