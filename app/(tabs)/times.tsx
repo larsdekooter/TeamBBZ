@@ -64,7 +64,9 @@ import { useProfile } from "@/constants/context/ProfileContext";
 
 export default function Times() {
   const { profile, refreshProfile } = useProfile();
-  const [swimmerSelected, setSwimmerSelected] = useState("");
+  const [swimmerSelected, setSwimmerSelected] = useState(
+    profile?.username ?? "",
+  );
   const [timesInputted, setTimesInputted] = useState(false);
   const colorScheme = useColorScheme();
   const [inputTimeModalVisible, setInputTimeModalVisible] = useState(false);
@@ -83,10 +85,15 @@ export default function Times() {
   });
   const [useAverageTimeGraph, setUseAverageTimeGraph] = useState(true);
 
+  useEffect(() => {
+    if (profile?.username) {
+      setSwimmerSelected(profile.username);
+    }
+  }, [profile?.username]);
+
   useFocusEffect(
     useCallback(() => {
       const asyncer = async () => {
-        setSwimmerSelected(profile?.username ?? "");
         setTimesInputted(
           !!(await TeamBBZSQLite.db.getFirstAsync<Time>("SELECT * FROM times")),
         );

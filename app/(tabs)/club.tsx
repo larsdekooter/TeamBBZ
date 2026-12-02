@@ -103,10 +103,10 @@ export default function Club() {
   const [loadingTime, setLoadingTime] = useState(0);
   const [componentsLoaded, setComponentsLoaded] = useState(0);
   const [devMode, setDevMode] = useState(false);
-  const [profile, setProfile] = useState<Profile | null>(null);
+  const { profile } = useProfile();
 
   async function load<T>(func: () => Promise<T>): Promise<T> {
-    const result = await time(func);
+    const { value: result } = await time(func, { returnTime: true });
     setComponentsLoaded((p) => p + 1);
     return result;
   }
@@ -133,15 +133,12 @@ export default function Club() {
         setLoadingTime(elapsed);
       }, 100);
 
-      const [schem, wden, crs, compStanden, res, pr] = await Promise.all([
+      const [schem, wden, crs, compStanden, res] = await Promise.all([
         load(getSchemaData),
         load(getMeetCalendar),
         load(getClubRecords),
         load(getCompetitieStand),
         load(getResultMeets),
-        time(() =>
-          TeamBBZSQLite.db.getFirstAsync<Profile>("SELECT * FROM profile"),
-        ),
       ]);
 
       setSchema(schem);
@@ -149,12 +146,11 @@ export default function Club() {
       setClubrecords(crs);
       setCompetitieStanden(compStanden);
       setResultsMeets(res);
-      setProfile(pr);
       setLoading(false);
       clearInterval(updateTimeInterval);
     };
     if (loading) {
-      time(getS);
+      time(getS, { shouldLog: false });
     }
   }, [isDBReady]);
 
@@ -404,11 +400,10 @@ function ResultsComponent({
               }}
               onPress={async () => {
                 setResultsLoading(item.id);
-                const res = await time(
-                  async () => await getResult(item.id),
-                  "total",
-                  true,
-                );
+                const res = await time(async () => await getResult(item.id), {
+                  name: "total",
+                  returnTime: true,
+                });
                 setResults(res.value);
                 setResultLoadingTime(res.elapsed);
                 await refreshTimes();

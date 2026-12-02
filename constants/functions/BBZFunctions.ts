@@ -191,12 +191,8 @@ export async function getResultMeets(): Promise<
 > {
   const resultData: MeetResult[] = [];
 
-  const page = await time(
-    () =>
-      fetch("https://www.b-b-z.nl/zwemmen/uitslagen/").then((res) =>
-        res.text(),
-      ),
-    "Fetch Result Page",
+  const page = await fetch("https://www.b-b-z.nl/zwemmen/uitslagen/").then(
+    (res) => res.text(),
   );
   const resultTable = page.match(GeneralRegexes.GlobalTableRegex)![1];
   if (!resultTable.match(GeneralRegexes.RowRegex)) {
@@ -695,7 +691,7 @@ export async function getClubRecords() {
       fetch(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=1",
       ).then((res) => res.text()),
-    "Dames Estafettes Clubrecords",
+    { name: "Dames Estafettes Clubrecords", shouldLog: false },
   );
 
   const malePage = await time(
@@ -703,7 +699,7 @@ export async function getClubRecords() {
       fetch(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=1",
       ).then((res) => res.text()),
-    "Heren Clubrecords",
+    { name: "Heren Clubrecords", shouldLog: false },
   );
 
   const relayMixedPage = await time(
@@ -711,21 +707,21 @@ export async function getClubRecords() {
       fetch(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Gemengd&estafette=4",
       ).then((res) => res.text()),
-    "Gemengde Estafettes Clubrecords",
+    { name: "Gemengde Estafettes Clubrecords", shouldLog: false },
   );
   const relayFemalePage = await time(
     () =>
       fetch(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=4",
       ).then((res) => res.text()),
-    "Dames Estafettes",
+    { name: "Dames Estafettes", shouldLog: false },
   );
   const relayMalePage = await time(
     () =>
       fetch(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=4",
       ).then((res) => res.text()),
-    "Heren Estafette",
+    { name: "Heren Estafette", shouldLog: false },
   );
 
   const female = mapClubrecords(femalePage);

@@ -44,14 +44,17 @@ export function wait(duration: number) {
 
 export async function time<T, S extends boolean = false>(
   func: () => Promise<T>,
-  name?: string,
-  returnTime?: S,
+  options?: { name?: string; returnTime?: S; shouldLog?: boolean },
 ): Promise<S extends true ? { value: T; elapsed: string } : T> {
   const start = Date.now();
   const value = await func();
   const elapsed = Date.now() - start;
-  !returnTime ? console.log(elapsed / 1000 + "s " + (name ?? func.name)) : null;
-  const result = returnTime ? { value, elapsed: elapsed / 1000 + "s" } : value;
+  !options?.returnTime && options?.shouldLog
+    ? console.info(elapsed / 1000 + "s " + (options?.name ?? func.name))
+    : null;
+  const result = options?.returnTime
+    ? { value, elapsed: elapsed / 1000 + "s" }
+    : value;
 
   return result as S extends true ? { value: T; elapsed: string } : T;
 }

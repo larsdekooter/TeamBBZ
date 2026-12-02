@@ -15,42 +15,45 @@ import { NativeTabs } from "expo-router/native-tabs";
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const iconSize = 35;
-  if (Platform.OS === "ios") {
-    return (
-      <NativeTabs
-        tintColor={DynamicColorIOS({
-          dark: Colors.Orange,
-          light: Colors.Orange,
-        })}
-      >
-        <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Icon sf="house.fill" md="house" />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="times">
-          <NativeTabs.Trigger.Icon
-            sf="figure.pool.swim"
-            md="4g_plus_mobiledata"
-          />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="club">
-          <NativeTabs.Trigger.Icon
-            src={
-              colorScheme === "dark"
-                ? require("../../assets/images/icons/teambbz.png")
-                : require("../../assets/images/icons/teambbz-dark.png")
-            }
-          />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-        <NativeTabs.Trigger name="settings">
-          <NativeTabs.Trigger.Icon sf="gear" />
-          <NativeTabs.Trigger.Label hidden />
-        </NativeTabs.Trigger>
-      </NativeTabs>
-    );
-  }
+  // if (Platform.OS === "ios") {
+  return (
+    <NativeTabs
+      tintColor={
+        Platform.OS === "ios"
+          ? DynamicColorIOS({
+              dark: Colors.Orange,
+              light: Colors.Orange,
+            })
+          : Colors.Orange
+      }
+    >
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Icon sf="house.fill" md="house" />
+        <NativeTabs.Trigger.Label hidden />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="times">
+        <NativeTabs.Trigger.Icon
+          sf="figure.pool.swim"
+          md="4g_plus_mobiledata"
+        />
+        <NativeTabs.Trigger.Label hidden />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="club">
+        <NativeTabs.Trigger.Icon
+          src={
+            colorScheme === "dark"
+              ? require("../../assets/images/icons/teambbz.png")
+              : require("../../assets/images/icons/teambbz-dark.png")
+          }
+        />
+        <NativeTabs.Trigger.Label hidden />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="settings">
+        <NativeTabs.Trigger.Icon sf="gear" />
+        <NativeTabs.Trigger.Label hidden />
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
   return (
     <Tabs
       screenOptions={{
