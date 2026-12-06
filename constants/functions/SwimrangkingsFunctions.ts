@@ -2,6 +2,7 @@ import { SwimrakingEventId, Time } from "../enums";
 import { SwimrankingsRequestOptions } from "../options";
 import { DateRegexes, GeneralRegexes, SwimrankingsRegexes } from "../regex";
 import { AthleteData, MeetData, MeetResultData, Pb } from "../types";
+import { filterDuplicates } from "./GeneralFunctions";
 import { convertTimestringToNumber } from "./TimeFunctions";
 
 function getAthleteInfo(athletePage: string, athleteId: string): AthleteData {
@@ -447,9 +448,8 @@ export function filterFastestFromArray(
       (a, b) =>
         convertTimestringToNumber(a.time) - convertTimestringToNumber(b.time),
     );
-  return !(
-    convertTimestringToNumber(sameEventTimes[0].time) <
-    convertTimestringToNumber(currentTime)
+  return (
+    currentTime === sameEventTimes[0].time && time.id === sameEventTimes[0].id
   );
 }
 

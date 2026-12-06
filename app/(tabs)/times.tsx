@@ -327,6 +327,7 @@ export default function Times() {
                     (time) =>
                       time.swimmer === swimmerSelected && time.points > 0,
                   )
+
                   .filter(filterFastestFromArray)
                   .reduce((acc, current) => acc + current.points, 0) /
                 times
