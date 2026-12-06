@@ -82,6 +82,7 @@ export interface Settings {
 }
 
 export interface Time {
+  id: number;
   event: string;
   time: string;
   poolSize: string;

@@ -135,7 +135,7 @@ export default function Settings() {
               borderTopColor: "grey",
               borderTopWidth: 1,
               marginTop: 10,
-              paddingBottom: 10,
+              paddingBottom: 5,
             }}
           >
             <ButtonComponent
@@ -152,6 +152,9 @@ export default function Settings() {
                 Verwijder alle tijden
               </Text>
             </ButtonComponent>
+            <Text style={[{ fontStyle: "italic", color: "gray" }]}>
+              {times.length} tijden opgeslagen
+            </Text>
           </View>
 
           <View

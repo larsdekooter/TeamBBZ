@@ -92,6 +92,23 @@ export default function Times() {
     }
   }, [profile?.username]);
 
+  useEffect(() => {
+    if (times.length > 0) {
+      const brokenTimes = times
+        .filter((time) => (time.event.match(/\d{1,4}\s.*/gm)?.length ?? 0) > 0)
+        .map(({ id }) => id);
+      if (brokenTimes.length > 0) {
+        let statement = `DELETE FROM times WHERE id == ${brokenTimes[0]}`;
+
+        for (const id of brokenTimes.slice(0, -1)) {
+          statement += ` OR id == ${id}`;
+        }
+        console.log(statement);
+        TeamBBZSQLite.sql`${statement}`.then(async () => await refreshTimes());
+      }
+    }
+  }, [times]);
+
   useFocusEffect(
     useCallback(() => {
       const asyncer = async () => {
