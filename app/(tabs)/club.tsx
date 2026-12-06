@@ -400,10 +400,13 @@ function ResultsComponent({
               }}
               onPress={async () => {
                 setResultsLoading(item.id);
-                const res = await time(async () => await getResult(item.id), {
-                  name: "total",
-                  returnTime: true,
-                });
+                const res = await time(
+                  async () => await getResult(item.id, profile),
+                  {
+                    name: "total",
+                    returnTime: true,
+                  },
+                );
                 setResults(res.value);
                 setResultLoadingTime(res.elapsed);
                 await refreshTimes();

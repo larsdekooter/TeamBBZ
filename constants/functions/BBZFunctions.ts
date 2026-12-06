@@ -22,7 +22,7 @@ import { AutoSaveTime, Profile, Time } from "../enums";
 import TeamBBZSQLite from "../TeamBBZSQLite";
 import { formatEvent } from "./TimeFunctions";
 
-export async function getResult(id: string) {
+export async function getResult(id: string, profile: Profile | null) {
   const page = await fetch(
     "https://www.b-b-z.nl/zwemmen/uitslagen/?id=" + id,
   ).then((res) => res.text());
@@ -71,7 +71,14 @@ export async function getResult(id: string) {
       points: [] as string[],
     };
 
-    timeMatches[0].split("<br>").forEach((m, i) => (obj.events[i] = m));
+    timeMatches[0]
+      .split("<br>")
+      .forEach(
+        (m, i) =>
+          (obj.events[i] = m
+            .replace(/(\d+)/g, "$1m")
+            .replace(/(?<=\s)(.)/gm, (match) => match.toUpperCase())),
+      );
 
     table.times
       .match(/(?<=<td align=right width=4%>)[\s\S]*?(?=<\/td>)/gm)![0]
@@ -98,15 +105,11 @@ export async function getResult(id: string) {
     data.push(obj);
   }
 
-  const autoSaveTimes = (
-    (await TeamBBZSQLite.db.getFirstAsync(
-      "SELECT * FROM profile WHERE id = 1",
-    )) as Profile
-  ).autoSaveTimes;
-
-  if (autoSaveTimes === AutoSaveTime.Always) {
+  if (!profile) {
+    console.error("Profile is null, explain");
+  } else if (profile.autoSaveTimes === AutoSaveTime.Always) {
     await updateDatabaseFromResultPage(page, data);
-  } else if (autoSaveTimes === AutoSaveTime.Update) {
+  } else if (profile.autoSaveTimes === AutoSaveTime.Update) {
     const globalTimes = await TeamBBZSQLite.sql<Time>`SELECT * FROM TIMES`;
     const swimmers = globalTimes.map(({ swimmer }) => swimmer);
     const times = data.filter(({ name }) => swimmers.includes(name));
