@@ -1,8 +1,12 @@
 import ButtonComponent from "@/components/ButtonComponent";
 import Page from "@/components/Page";
 import {
+  convertTimestringToNumber,
   enterMeet,
   fetchSwimrankingSwimmer,
+  filterDuplicates,
+  filterFastestFromArray,
+  filterLatestFromArray,
   filterSwimmers,
   getAgeGroupsForClubrecord,
   getClubRecords,
@@ -64,6 +68,9 @@ import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { useTeamBBZSQLite } from "@/constants/context/TeamBBZSQLiteContext";
 import { useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
+import Switch from "@/components/Switch/";
+import { Host, Picker } from "@expo/ui";
+import { LIMIETEN } from "@/constants/WCKLimieten";
 
 export default function Club() {
   const [schema, setSchema] = useState(
@@ -185,6 +192,9 @@ export default function Club() {
         loading={loading}
         resultMeets={resultsMeets}
       />
+      {new Date().getMonth() > 10 && (
+        <WCKCalculator loading={loading} colorScheme={colorScheme} />
+      )}
       {devMode && (
         <Timer
           time={`${(loadingTime / 1000).toString().slice(0, 4)}s`}
@@ -809,6 +819,304 @@ function SchemaComponent({
             Schema van {currentDate.getDate()}-{currentDate.getMonth() + 1}-
             {currentDate.getFullYear()}
           </Text>
+          <Animated.View style={rotateAnimatedStyle}>
+            <FontAwesome
+              name="chevron-down"
+              size={15}
+              color={textColor(colorScheme).color}
+            />
+          </Animated.View>
+        </View>
+      </Pressable>
+    </Fragment>
+  );
+}
+
+function WCKCalculator({
+  loading,
+  colorScheme,
+}: {
+  loading: boolean;
+  colorScheme: ColorSchemeName | null;
+}) {
+  const [shown, setShown] = useState(false);
+  const rotateAnim = useSharedValue("0deg");
+  const [state, setState] = useState<"PB" | "Recent">("PB");
+
+  const toggleExpand = () => {
+    setShown(!shown);
+    rotateAnim.value = withTiming(shown ? "0deg" : "180deg", {
+      duration: 200,
+    });
+  };
+
+  const rotateAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: rotateAnim.value }],
+  }));
+
+  const { times } = useTimes();
+  const [selectedSwimmer, setSelectedSwimmer] = useState(times[0]?.swimmer);
+
+  const calculateTimes = useCallback(() => {
+    const swimmerTimes = times.filter(
+      ({ swimmer, poolSize }) =>
+        swimmer === selectedSwimmer && poolSize === "25m",
+    );
+    const wckTimes = swimmerTimes.filter(
+      ({ event, isSplit }) =>
+        (event.startsWith("50m") || event.startsWith("100m")) && isSplit === 0,
+    );
+
+    const pbTimes =
+      state === "PB"
+        ? wckTimes.filter(filterFastestFromArray)
+        : wckTimes.filter(filterLatestFromArray);
+
+    const limieten = LIMIETEN.filter(
+      (l) => l.gender === "male" && l.minAge === 18,
+    );
+
+    const events: Record<string, number> = {};
+
+    for (const limiet of limieten) {
+      const pbForLimiet = pbTimes.find(
+        (pb) => pb.event === `${limiet.distance}m ${limiet.stroke}`,
+      );
+      if (!pbForLimiet) {
+        continue;
+      }
+      const difference =
+        convertTimestringToNumber(pbForLimiet?.time ?? "59:59.99") -
+        convertTimestringToNumber(limiet.time);
+      events[pbForLimiet.event] = difference;
+    }
+    const sums: Record<string, number> = {};
+    Object.keys(events)
+      .filter((event) => event !== "100m Wisselslag" && event.startsWith("50m"))
+      .forEach((fifty) => {
+        Object.keys(events)
+          .filter(
+            (event) =>
+              event !== "100m Wisselslag" &&
+              event.startsWith("100m") &&
+              event !== fifty.replace("50", "100"),
+          )
+          .forEach((hundred) => {
+            sums[fifty + "-" + hundred] =
+              events[fifty] + events[hundred] + events["100m Wisselslag"];
+          });
+      });
+    return sums;
+  }, [state, selectedSwimmer]);
+
+  if (loading) {
+    return <SkeletonLoader />;
+  }
+
+  return (
+    <Fragment>
+      <SwipeModal
+        visible={shown}
+        onClose={toggleExpand}
+        closeValue={200}
+        height={Dimensions.get("window").height}
+        onRequestClose={toggleExpand}
+        buttonStyle={{ width: "auto", flex: 1 }}
+      >
+        <View style={{ flex: 1, width: "100%", alignItems: "center", gap: 10 }}>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              width: "100%",
+              borderBottomWidth: 3,
+              borderColor: "grey",
+              alignItems: "center",
+              marginTop: -15,
+            }}
+          >
+            <Text
+              style={[
+                {
+                  fontStyle: "italic",
+                  color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
+                },
+              ]}
+            >
+              Snelste tijden
+            </Text>
+            <Switch
+              value={state === "Recent"}
+              colors={{
+                checkedTrackColor:
+                  colorScheme === "dark"
+                    ? Colors.TransparantDarkOrange
+                    : Colors.Orange,
+                checkedThumbColor:
+                  colorScheme === "dark" ? Colors.Orange : Colors.DarkOrange,
+              }}
+              onCheckedChange={(value) =>
+                setState(value === true ? "Recent" : "PB")
+              }
+            />
+            <Text
+              style={[
+                {
+                  fontStyle: "italic",
+                  color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
+                },
+              ]}
+            >
+              Recente tijden
+            </Text>
+          </View>
+          <Host
+            matchContents={{ vertical: true }}
+            style={{ width: "75%" }}
+            seedColor={Colors.Orange}
+          >
+            <Picker
+              selectedValue={selectedSwimmer}
+              onValueChange={(value) => setSelectedSwimmer(value)}
+            >
+              {times
+                .map(({ swimmer }) => swimmer)
+                .filter(filterDuplicates)
+                .map((swimmer) => (
+                  <Picker.Item label={swimmer} value={swimmer} key={swimmer} />
+                ))}
+            </Picker>
+          </Host>
+          <View
+            style={{
+              width: "100%",
+              borderColor:
+                colorScheme === "dark"
+                  ? Colors.DarkmodeGreen
+                  : Colors.LightModeGreen,
+              flexDirection: "row",
+              justifyContent: "space-between",
+              padding: 5,
+              borderRadius: 6,
+              borderWidth: 2,
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>100m Wisselslag</Text>
+            <Text style={[textColor(colorScheme)]}>
+              {
+                times
+                  .filter(
+                    (time) =>
+                      time.swimmer === selectedSwimmer &&
+                      time.event === "100m Wisselslag",
+                  )
+                  .filter(
+                    state === "PB"
+                      ? filterFastestFromArray
+                      : filterLatestFromArray,
+                  )[0].time
+              }
+            </Text>
+          </View>
+          <FlatList
+            data={Object.keys(calculateTimes()!).sort(
+              (keyA, keyB) => calculateTimes()![keyA] - calculateTimes()![keyB],
+            )}
+            style={{ width: "100%" }}
+            contentContainerStyle={{ width: "100%" }}
+            renderItem={({ item, index }) => (
+              <View
+                style={{
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  borderRadius: 6,
+                  borderColor:
+                    index === 0
+                      ? colorScheme === "dark"
+                        ? Colors.DarkmodeGreen
+                        : Colors.LightModeGreen
+                      : "grey",
+                  borderWidth: index === 0 ? 3 : 1,
+                  padding: 5,
+                  marginVertical: 5,
+                }}
+                key={item}
+              >
+                {item.split("-").map((d) => (
+                  <View
+                    style={{
+                      width: "40%",
+                    }}
+                    key={d}
+                  >
+                    <Text
+                      style={[
+                        textColor(colorScheme),
+                        {
+                          textAlign: "left",
+                        },
+                      ]}
+                    >
+                      {d}
+                    </Text>
+                    <Text
+                      style={[
+                        textColor(colorScheme),
+                        { fontStyle: "italic", color: "grey" },
+                      ]}
+                    >
+                      {
+                        times
+                          .filter(
+                            (time) =>
+                              time.swimmer === selectedSwimmer &&
+                              time.event === d &&
+                              time.poolSize === "25m" &&
+                              time.isSplit === 0,
+                          )
+                          .filter(
+                            state === "PB"
+                              ? filterFastestFromArray
+                              : filterLatestFromArray,
+                          )[0].time
+                      }
+                    </Text>
+                  </View>
+                ))}
+                <Text
+                  style={[
+                    textColor(colorScheme),
+                    { width: "20%", textAlign: "right" },
+                  ]}
+                >
+                  {calculateTimes()![item].toFixed(2)}
+                </Text>
+              </View>
+            )}
+          />
+        </View>
+      </SwipeModal>
+      <Pressable
+        style={{
+          width: Dimensions.get("window").width * 0.95,
+          borderColor: Colors.Orange,
+          borderWidth: 1,
+          borderRadius: 6,
+          paddingVertical: 10,
+          paddingHorizontal: 20,
+          overflow: "hidden",
+          marginVertical: 10,
+        }}
+        onPress={toggleExpand}
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Text style={[textColor(colorScheme)]}>WCK Rekenmachine</Text>
           <Animated.View style={rotateAnimatedStyle}>
             <FontAwesome
               name="chevron-down"

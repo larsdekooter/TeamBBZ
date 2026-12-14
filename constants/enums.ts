@@ -91,6 +91,7 @@ export interface Time {
   date?: string;
   meet?: string;
   location?: string;
+  isSplit: 1 | 0;
 }
 
 export enum AutoSaveTime {

@@ -166,7 +166,7 @@ export default function Times() {
                 setInputTimeModalVisible(true);
                 setInsertTimeStatement(
                   await TeamBBZSQLite.db.prepareAsync(
-                    "INSERT INTO times (event, time, poolSize, points, date, meet, location, swimmer) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer)",
+                    "INSERT INTO times (event, time, poolSize, points, date, meet, location, swimmer, isSplit) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer, $isSplit)",
                   ),
                 );
               }}
@@ -240,7 +240,7 @@ export default function Times() {
                     .toString(36)
                     .substring(7);
                   await TeamBBZSQLite.sql`INSERT INTO times 
-                  (event, time, poolSize, points, swimmer, date, meet, location) 
+                  (event, time, poolSize, points, swimmer, date, meet, location, isSplit) 
                     VALUES (
                       ${event},
                       ${time},
@@ -249,7 +249,8 @@ export default function Times() {
                       ${username},
                       ${date},
                       ${meet},
-                      ${location}
+                      ${location},
+                      ${0}
                     )`;
                   await refreshTimes();
                   console.log({
@@ -1405,6 +1406,7 @@ function InputTimesModal({
                   $meet: timeObject.meet,
                   $location: timeObject.location,
                   $swimmer: timeObject.swimmer ?? currentSwimmer,
+                  $isSplit: 0,
                 } as any);
               } finally {
                 await insertTimesStatement.finalizeAsync();

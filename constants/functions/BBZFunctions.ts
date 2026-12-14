@@ -150,7 +150,7 @@ async function updateDatabaseFromResultPage(
   if (!date || !meet || !location) throw new Error(date + meet + location);
 
   const statement = await TeamBBZSQLite.db.prepareAsync(
-    "INSERT OR IGNORE INTO times (event, time, poolSize, points, date, meet, location, swimmer) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer)",
+    "INSERT OR IGNORE INTO times (event, time, poolSize, points, date, meet, location, swimmer, isSplit) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer, $isSplit)",
   );
 
   try {
@@ -170,6 +170,7 @@ async function updateDatabaseFromResultPage(
             $meet: meet,
             $location: location,
             $swimmer: result.name,
+            $isSplit: result.places[i].length === 0,
           })
           .catch((e) => console.error(e));
       }

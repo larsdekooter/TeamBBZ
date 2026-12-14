@@ -36,6 +36,7 @@ export function TeamBBZSQLiteProvider({ children }: { children: ReactNode }) {
             date TEXT NULL,
             meet TEXT NULL,
             location TEXT NULL,
+            isSplit BOOLEAN NOT NULL,
 
             CONSTRAINT unique_swimmer_performance UNIQUE (swimmer, event, time, poolSize, date)
           )`,

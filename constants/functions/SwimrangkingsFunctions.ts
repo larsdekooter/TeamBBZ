@@ -453,6 +453,31 @@ export function filterFastestFromArray(
   );
 }
 
+export function filterLatestFromArray(
+  time: Time,
+  index: number,
+  times: Time[],
+) {
+  const sameEventTimes = times
+    .filter((t) => t.event === time.event && t.poolSize === time.poolSize)
+    .sort(
+      ({ date: dateA }, { date: dateB }) =>
+        getDate(dateB!).getTime() - getDate(dateA!).getTime(),
+    );
+  return (
+    time.id === sameEventTimes[0].id && time.date === sameEventTimes[0].date
+  );
+}
+
+function getDate(dateString: string) {
+  const [day, month, year] = dateString.split("-");
+  const date = new Date();
+  date.setDate(parseInt(day));
+  date.setMonth(parseInt(month) - 1);
+  date.setFullYear(parseInt(year));
+  return date;
+}
+
 export function calculateAveragePoints(
   { pbs }: AthleteData,
   exclude25: boolean = true,

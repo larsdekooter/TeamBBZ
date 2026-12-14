@@ -6,7 +6,7 @@ import { wait } from "./GeneralFunctions";
 export async function handleTimeUpload(fileText: string) {
   const recievedTimes = JSON.parse(fileText) as Time[];
   const statement = await TeamBBZSQLite.db.prepareAsync(
-    "INSERT INTO times (event, time, poolSize, points, date, meet, location, swimmer) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer)",
+    "INSERT INTO times (event, time, poolSize, points, date, meet, location, swimmer, isSplit) VALUES ($event, $time, $poolSize, $points, $date, $meet, $location, $swimmer, $isSplit)",
   );
   const times = await TeamBBZSQLite.sql<Time>`SELECT * FROM times`;
   try {
@@ -32,6 +32,7 @@ export async function handleTimeUpload(fileText: string) {
         $meet: time.meet,
         $location: time.location,
         $swimmer: time.swimmer,
+        $isSplit: false,
       } as any);
     }
   } catch (e) {
