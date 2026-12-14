@@ -69,7 +69,7 @@ import { useTeamBBZSQLite } from "@/constants/context/TeamBBZSQLiteContext";
 import { useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
 import Switch from "@/components/Switch/";
-import { Host, Picker } from "@expo/ui";
+import { Host, Picker, Row } from "@expo/ui";
 import { LIMIETEN } from "@/constants/WCKLimieten";
 
 export default function Club() {
@@ -856,6 +856,8 @@ function WCKCalculator({
 
   const { times } = useTimes();
   const [selectedSwimmer, setSelectedSwimmer] = useState(times[0]?.swimmer);
+  const [age, setAge] = useState("99 jaar");
+  const [gender, setGender] = useState<"male" | "female">("male");
 
   const calculateTimes = useCallback(() => {
     const swimmerTimes = times.filter(
@@ -873,7 +875,7 @@ function WCKCalculator({
         : wckTimes.filter(filterLatestFromArray);
 
     const limieten = LIMIETEN.filter(
-      (l) => l.gender === "male" && l.minAge === 18,
+      (l) => l.gender === gender && l.maxAge === parseInt(age.split(" ")[0]),
     );
 
     const events: Record<string, number> = {};
@@ -907,7 +909,7 @@ function WCKCalculator({
           });
       });
     return sums;
-  }, [state, selectedSwimmer]);
+  }, [state, selectedSwimmer, age, gender]);
 
   if (loading) {
     return <SkeletonLoader />;
@@ -987,6 +989,66 @@ function WCKCalculator({
                 ))}
             </Picker>
           </Host>
+          <View
+            style={{
+              justifyContent: "space-evenly",
+              flexDirection: "row",
+              width: "100%",
+            }}
+          >
+            <Host
+              matchContents={{ vertical: true }}
+              style={{ width: "35%" }}
+              seedColor={Colors.Orange}
+            >
+              <Picker
+                selectedValue={age}
+                onValueChange={(value) => setAge(value)}
+              >
+                {(gender === "female"
+                  ? [
+                      "8 jaar",
+                      "9 jaar",
+                      "10 jaar",
+                      "11 jaar",
+                      "12 jaar",
+                      "13 jaar",
+                      "14 jaar",
+                      "15 jaar",
+                      "99 jaar",
+                    ]
+                  : [
+                      "8 jaar",
+                      "9 jaar",
+                      "10 jaar",
+                      "11 jaar",
+                      "12 jaar",
+                      "13 jaar",
+                      "14 jaar",
+                      "15 jaar",
+                      "16 jaar",
+                      "17 jaar",
+                      "99 jaar",
+                    ]
+                ).map((age) => (
+                  <Picker.Item label={age} value={age} key={age} />
+                ))}
+              </Picker>
+            </Host>
+            <Host
+              matchContents={{ vertical: true }}
+              style={{ width: "45%" }}
+              seedColor={Colors.Orange}
+            >
+              <Picker
+                selectedValue={gender}
+                onValueChange={(value) => setGender(value)}
+              >
+                <Picker.Item label="Mannen" value="male" />
+                <Picker.Item label="Vrouwen" value="female" />
+              </Picker>
+            </Host>
+          </View>
           <View
             style={{
               width: "100%",
