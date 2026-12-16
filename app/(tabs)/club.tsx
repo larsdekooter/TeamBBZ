@@ -11,6 +11,8 @@ import {
   getAgeGroupsForClubrecord,
   getClubRecords,
   getCompetitieStand,
+  getFastestPerEvent,
+  getLatestPerEvent,
   getMeetCalendar,
   getResult,
   getResultMeets,
@@ -37,6 +39,7 @@ import {
   SetStateAction,
   useCallback,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import {
@@ -840,15 +843,31 @@ function WCKCalculator({
   colorScheme: ColorSchemeName | null;
 }) {
   const [shown, setShown] = useState(false);
+  const [contentReady, setContentReady] = useState(false);
   const rotateAnim = useSharedValue("0deg");
   const [state, setState] = useState<"PB" | "Recent">("PB");
 
-  const toggleExpand = () => {
-    setShown(!shown);
-    rotateAnim.value = withTiming(shown ? "0deg" : "180deg", {
-      duration: 200,
+  const toggleExpand = useCallback(() => {
+    setShown((prev) => {
+      const next = !prev;
+      rotateAnim.value = withTiming(next ? "180deg" : "0deg", {
+        duration: 200,
+      });
+
+      if (next) {
+        setContentReady(false);
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            setContentReady(true);
+          }, 10);
+        });
+      } else {
+        setContentReady(false);
+      }
+
+      return next;
     });
-  };
+  }, [rotateAnim]);
 
   const rotateAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: rotateAnim.value }],
@@ -859,7 +878,7 @@ function WCKCalculator({
   const [age, setAge] = useState("99 jaar");
   const [gender, setGender] = useState<"male" | "female">("male");
 
-  const calculateTimes = useCallback(() => {
+  const calculatedTimes = useMemo(() => {
     const swimmerTimes = times.filter(
       ({ swimmer, poolSize }) =>
         swimmer === selectedSwimmer && poolSize === "25m",
@@ -871,11 +890,12 @@ function WCKCalculator({
 
     const pbTimes =
       state === "PB"
-        ? wckTimes.filter(filterFastestFromArray)
-        : wckTimes.filter(filterLatestFromArray);
+        ? getFastestPerEvent(wckTimes)
+        : getLatestPerEvent(wckTimes);
 
     const limieten = LIMIETEN.filter(
-      (l) => l.gender === gender && l.maxAge === parseInt(age.split(" ")[0]),
+      (l) =>
+        l.gender === gender && l.maxAge === parseInt(age.split(" ")[0], 10),
     );
 
     const events: Record<string, number> = {};
@@ -892,7 +912,13 @@ function WCKCalculator({
         convertTimestringToNumber(limiet.time);
       events[pbForLimiet.event] = difference;
     }
+
     const sums: Record<string, number> = {};
+    const imDiff = events["100m Wisselslag"];
+    if (imDiff === undefined) {
+      return sums;
+    }
+
     Object.keys(events)
       .filter((event) => event !== "100m Wisselslag" && event.startsWith("50m"))
       .forEach((fifty) => {
@@ -904,12 +930,139 @@ function WCKCalculator({
               event !== fifty.replace("50", "100"),
           )
           .forEach((hundred) => {
-            sums[fifty + "-" + hundred] =
-              events[fifty] + events[hundred] + events["100m Wisselslag"];
+            sums[`${fifty}-${hundred}`] =
+              events[fifty] + events[hundred] + imDiff;
           });
       });
+
     return sums;
-  }, [state, selectedSwimmer, age, gender]);
+  }, [age, gender, selectedSwimmer, times, state]);
+
+  const swimmers = useMemo(() => {
+    return times.map(({ swimmer }) => swimmer).filter(filterDuplicates);
+  }, [times]);
+
+  const ageOptions = useMemo(
+    () =>
+      gender === "female"
+        ? [
+            "8 jaar",
+            "9 jaar",
+            "10 jaar",
+            "11 jaar",
+            "12 jaar",
+            "13 jaar",
+            "14 jaar",
+            "15 jaar",
+            "99 jaar",
+          ]
+        : [
+            "8 jaar",
+            "9 jaar",
+            "10 jaar",
+            "11 jaar",
+            "12 jaar",
+            "13 jaar",
+            "14 jaar",
+            "15 jaar",
+            "16 jaar",
+            "17 jaar",
+            "99 jaar",
+          ],
+    [gender],
+  );
+
+  const imTime = useMemo(() => {
+    const imTimes = times.filter(
+      (time) =>
+        time.swimmer === selectedSwimmer && time.event === "100m Wisselslag",
+    );
+    const picked =
+      state === "PB"
+        ? getFastestPerEvent(imTimes)[0]
+        : getLatestPerEvent(imTimes)[0];
+    return picked?.time ?? "-";
+  }, [times, selectedSwimmer, state]);
+
+  const eventTimeMap = useMemo(() => {
+    const filtered = times.filter(
+      (time) =>
+        time.swimmer === selectedSwimmer &&
+        time.poolSize === "25m" &&
+        time.isSplit === 0,
+    );
+    const list =
+      state === "PB"
+        ? getFastestPerEvent(filtered)
+        : getLatestPerEvent(filtered);
+
+    const byEvent = new Map<string, string>();
+    for (const entry of list) {
+      byEvent.set(entry.event, entry.time);
+    }
+    return byEvent;
+  }, [times, selectedSwimmer, state]);
+
+  const rows = useMemo(() => {
+    return Object.entries(calculatedTimes)
+      .sort(([, a], [, b]) => a - b)
+      .map(([key, diff]) => {
+        const legs = key.split("-");
+        return {
+          key,
+          diff: diff.toFixed(2),
+          legs: legs.map((eventName) => ({
+            eventName,
+            time: eventTimeMap.get(eventName) ?? "-",
+          })),
+        };
+      });
+  }, [calculatedTimes, eventTimeMap]);
+
+  const keyExtractor = useCallback(
+    (item: (typeof rows)[number]) => item.key,
+    [],
+  );
+
+  const renderRow = useCallback(
+    ({ item, index }: { item: (typeof rows)[number]; index: number }) => (
+      <View
+        style={{
+          flexDirection: "row",
+          justifyContent: "space-between",
+          borderRadius: 6,
+          borderColor:
+            index === 0
+              ? colorScheme === "dark"
+                ? Colors.DarkmodeGreen
+                : Colors.LightModeGreen
+              : "grey",
+          borderWidth: index === 0 ? 3 : 1,
+          padding: 5,
+          marginVertical: 5,
+        }}
+      >
+        <View style={{ width: "40%" }}>
+          <Text style={[textColor(colorScheme)]}>{item.legs[0].eventName}</Text>
+          <Text style={{ fontStyle: "italic", color: "grey" }}>
+            {item.legs[0].time}
+          </Text>
+        </View>
+        <View style={{ width: "40%" }}>
+          <Text style={[textColor(colorScheme)]}>{item.legs[1].eventName}</Text>
+          <Text style={{ fontStyle: "italic", color: "grey" }}>
+            {item.legs[1].time}
+          </Text>
+        </View>
+        <Text
+          style={[textColor(colorScheme), { width: "20%", textAlign: "right" }]}
+        >
+          {item.diff}
+        </Text>
+      </View>
+    ),
+    [colorScheme],
+  );
 
   if (loading) {
     return <SkeletonLoader />;
@@ -925,238 +1078,145 @@ function WCKCalculator({
         onRequestClose={toggleExpand}
         buttonStyle={{ width: "auto", flex: 1 }}
       >
-        <View style={{ flex: 1, width: "100%", alignItems: "center", gap: 10 }}>
+        {shown && contentReady ? (
           <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              width: "100%",
-              borderBottomWidth: 3,
-              borderColor: "grey",
-              alignItems: "center",
-              marginTop: -15,
-            }}
+            style={{ flex: 1, width: "100%", alignItems: "center", gap: 10 }}
           >
-            <Text
-              style={[
-                {
-                  fontStyle: "italic",
-                  color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
-                },
-              ]}
-            >
-              Snelste tijden
-            </Text>
-            <Switch
-              value={state === "Recent"}
-              colors={{
-                checkedTrackColor:
-                  colorScheme === "dark"
-                    ? Colors.TransparantDarkOrange
-                    : Colors.Orange,
-                checkedThumbColor:
-                  colorScheme === "dark" ? Colors.Orange : Colors.DarkOrange,
+            <View
+              style={{
+                flexDirection: "row",
+                justifyContent: "space-between",
+                width: "100%",
+                borderBottomWidth: 3,
+                borderColor: "grey",
+                alignItems: "center",
+                marginTop: -15,
               }}
-              onCheckedChange={(value) =>
-                setState(value === true ? "Recent" : "PB")
-              }
-            />
-            <Text
-              style={[
-                {
-                  fontStyle: "italic",
-                  color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
-                },
-              ]}
             >
-              Recente tijden
-            </Text>
-          </View>
-          <Host
-            matchContents={{ vertical: true }}
-            style={{ width: "75%" }}
-            seedColor={Colors.Orange}
-          >
-            <Picker
-              selectedValue={selectedSwimmer}
-              onValueChange={(value) => setSelectedSwimmer(value)}
+              <Text
+                style={[
+                  {
+                    fontStyle: "italic",
+                    color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
+                  },
+                ]}
+              >
+                Snelste tijden
+              </Text>
+              <Switch
+                value={state === "Recent"}
+                colors={{
+                  checkedTrackColor:
+                    colorScheme === "dark"
+                      ? Colors.TransparantDarkOrange
+                      : Colors.Orange,
+                  checkedThumbColor:
+                    colorScheme === "dark" ? Colors.Orange : Colors.DarkOrange,
+                }}
+                onCheckedChange={(value) => {
+                  setState(value === true ? "Recent" : "PB");
+                }}
+              />
+              <Text
+                style={[
+                  {
+                    fontStyle: "italic",
+                    color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
+                  },
+                ]}
+              >
+                Recente tijden
+              </Text>
+            </View>
+            <Host
+              matchContents={{ vertical: true }}
+              style={{ width: "75%" }}
+              seedColor={Colors.Orange}
             >
-              {times
-                .map(({ swimmer }) => swimmer)
-                .filter(filterDuplicates)
-                .map((swimmer) => (
+              <Picker
+                selectedValue={selectedSwimmer}
+                onValueChange={(value) => {
+                  setSelectedSwimmer(value);
+                }}
+              >
+                {swimmers.map((swimmer) => (
                   <Picker.Item label={swimmer} value={swimmer} key={swimmer} />
                 ))}
-            </Picker>
-          </Host>
-          <View
-            style={{
-              justifyContent: "space-evenly",
-              flexDirection: "row",
-              width: "100%",
-            }}
-          >
-            <Host
-              matchContents={{ vertical: true }}
-              style={{ width: "35%" }}
-              seedColor={Colors.Orange}
-            >
-              <Picker
-                selectedValue={age}
-                onValueChange={(value) => setAge(value)}
-              >
-                {(gender === "female"
-                  ? [
-                      "8 jaar",
-                      "9 jaar",
-                      "10 jaar",
-                      "11 jaar",
-                      "12 jaar",
-                      "13 jaar",
-                      "14 jaar",
-                      "15 jaar",
-                      "99 jaar",
-                    ]
-                  : [
-                      "8 jaar",
-                      "9 jaar",
-                      "10 jaar",
-                      "11 jaar",
-                      "12 jaar",
-                      "13 jaar",
-                      "14 jaar",
-                      "15 jaar",
-                      "16 jaar",
-                      "17 jaar",
-                      "99 jaar",
-                    ]
-                ).map((age) => (
-                  <Picker.Item label={age} value={age} key={age} />
-                ))}
               </Picker>
             </Host>
-            <Host
-              matchContents={{ vertical: true }}
-              style={{ width: "45%" }}
-              seedColor={Colors.Orange}
+            <View
+              style={{
+                justifyContent: "space-evenly",
+                flexDirection: "row",
+                width: "100%",
+              }}
             >
-              <Picker
-                selectedValue={gender}
-                onValueChange={(value) => setGender(value)}
+              <Host
+                matchContents={{ vertical: true }}
+                style={{ width: "35%" }}
+                seedColor={Colors.Orange}
               >
-                <Picker.Item label="Mannen" value="male" />
-                <Picker.Item label="Vrouwen" value="female" />
-              </Picker>
-            </Host>
-          </View>
-          <View
-            style={{
-              width: "100%",
-              borderColor:
-                colorScheme === "dark"
-                  ? Colors.DarkmodeGreen
-                  : Colors.LightModeGreen,
-              flexDirection: "row",
-              justifyContent: "space-between",
-              padding: 5,
-              borderRadius: 6,
-              borderWidth: 2,
-            }}
-          >
-            <Text style={[textColor(colorScheme)]}>100m Wisselslag</Text>
-            <Text style={[textColor(colorScheme)]}>
-              {
-                times
-                  .filter(
-                    (time) =>
-                      time.swimmer === selectedSwimmer &&
-                      time.event === "100m Wisselslag",
-                  )
-                  .filter(
-                    state === "PB"
-                      ? filterFastestFromArray
-                      : filterLatestFromArray,
-                  )[0].time
-              }
-            </Text>
-          </View>
-          <FlatList
-            data={Object.keys(calculateTimes()!).sort(
-              (keyA, keyB) => calculateTimes()![keyA] - calculateTimes()![keyB],
-            )}
-            style={{ width: "100%" }}
-            contentContainerStyle={{ width: "100%" }}
-            renderItem={({ item, index }) => (
-              <View
-                style={{
-                  flexDirection: "row",
-                  justifyContent: "space-between",
-                  borderRadius: 6,
-                  borderColor:
-                    index === 0
-                      ? colorScheme === "dark"
-                        ? Colors.DarkmodeGreen
-                        : Colors.LightModeGreen
-                      : "grey",
-                  borderWidth: index === 0 ? 3 : 1,
-                  padding: 5,
-                  marginVertical: 5,
-                }}
-                key={item}
-              >
-                {item.split("-").map((d) => (
-                  <View
-                    style={{
-                      width: "40%",
-                    }}
-                    key={d}
-                  >
-                    <Text
-                      style={[
-                        textColor(colorScheme),
-                        {
-                          textAlign: "left",
-                        },
-                      ]}
-                    >
-                      {d}
-                    </Text>
-                    <Text
-                      style={[
-                        textColor(colorScheme),
-                        { fontStyle: "italic", color: "grey" },
-                      ]}
-                    >
-                      {
-                        times
-                          .filter(
-                            (time) =>
-                              time.swimmer === selectedSwimmer &&
-                              time.event === d &&
-                              time.poolSize === "25m" &&
-                              time.isSplit === 0,
-                          )
-                          .filter(
-                            state === "PB"
-                              ? filterFastestFromArray
-                              : filterLatestFromArray,
-                          )[0].time
-                      }
-                    </Text>
-                  </View>
-                ))}
-                <Text
-                  style={[
-                    textColor(colorScheme),
-                    { width: "20%", textAlign: "right" },
-                  ]}
+                <Picker
+                  selectedValue={age}
+                  onValueChange={(value) => {
+                    setAge(value);
+                  }}
                 >
-                  {calculateTimes()![item].toFixed(2)}
-                </Text>
-              </View>
-            )}
-          />
-        </View>
+                  {ageOptions.map((ageOption) => (
+                    <Picker.Item
+                      label={ageOption}
+                      value={ageOption}
+                      key={ageOption}
+                    />
+                  ))}
+                </Picker>
+              </Host>
+              <Host
+                matchContents={{ vertical: true }}
+                style={{ width: "45%" }}
+                seedColor={Colors.Orange}
+              >
+                <Picker
+                  selectedValue={gender}
+                  onValueChange={(value) => setGender(value)}
+                >
+                  <Picker.Item label="Mannen" value="male" />
+                  <Picker.Item label="Vrouwen" value="female" />
+                </Picker>
+              </Host>
+            </View>
+            <View
+              style={{
+                width: "100%",
+                borderColor:
+                  colorScheme === "dark"
+                    ? Colors.DarkmodeGreen
+                    : Colors.LightModeGreen,
+                flexDirection: "row",
+                justifyContent: "space-between",
+                padding: 5,
+                borderRadius: 6,
+                borderWidth: 2,
+              }}
+            >
+              <Text style={[textColor(colorScheme)]}>100m Wisselslag</Text>
+              <Text style={[textColor(colorScheme)]}>{imTime}</Text>
+            </View>
+            <FlatList
+              data={rows}
+              keyExtractor={keyExtractor}
+              renderItem={renderRow}
+              style={{ width: "100%" }}
+              contentContainerStyle={{ width: "100%" }}
+            />
+          </View>
+        ) : (
+          <View
+            style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+          >
+            <ActivityIndicator color={Colors.Orange} size={"large"} />
+          </View>
+        )}
       </SwipeModal>
       <Pressable
         style={{

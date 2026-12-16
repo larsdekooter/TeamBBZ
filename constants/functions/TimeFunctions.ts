@@ -86,3 +86,50 @@ export function formatEvent(event: string) {
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
     .join(" ")}`;
 }
+
+export function getFastestPerEvent(times: Time[]) {
+  const map = new Map<string, Time>();
+  for (const time of times) {
+    const key = `${time.event}_${time.poolSize}`;
+    if (!map.has(key)) {
+      map.set(key, time);
+      continue;
+    }
+    const currentFastestTime = map.get(key)!;
+    if (
+      convertTimestringToNumber(currentFastestTime.time) >
+      convertTimestringToNumber(time.time)
+    ) {
+      map.set(key, time);
+    }
+  }
+  return [...map.values()];
+}
+
+export function getLatestPerEvent(times: Time[]) {
+  const map = new Map<string, Time>();
+  for (const time of times) {
+    const key = `${time.event}_${time.poolSize}`;
+    if (!map.has(key)) {
+      map.set(key, time);
+      continue;
+    }
+    const currentLatestTime = map.get(key)!;
+    if (
+      getDate(currentLatestTime.date!).getTime() < getDate(time.date!).getTime()
+    ) {
+      map.set(key, time);
+    }
+  }
+
+  return [...map.values()];
+}
+
+function getDate(dateString: string) {
+  const [day, month, year] = dateString.split("-");
+  const date = new Date();
+  date.setDate(parseInt(day));
+  date.setMonth(parseInt(month) - 1);
+  date.setFullYear(parseInt(year));
+  return date;
+}
