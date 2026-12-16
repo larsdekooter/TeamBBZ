@@ -12,7 +12,7 @@ export function convertTimestringToNumber(time: string) {
 }
 
 export function convertTimeNumberToString(time: string | number) {
-  if (typeof time === "string") time = parseInt(time);
+  if (typeof time === "string") time = parseFloat(time);
 
   const minutes = Math.floor(time / 60);
   const seconds = (time - minutes * 60).toFixed(2);
