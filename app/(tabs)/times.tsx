@@ -630,6 +630,7 @@ function TimeTable({
   const [deleteDialogVisible, setDeleteDialogVisible] = useState<Time | null>(
     null,
   );
+  const [includeSplits, setIncludeSplits] = useState(true);
 
   return (
     <Fragment>
@@ -729,13 +730,18 @@ function TimeTable({
           </ButtonComponent>
         </View>
       </SwipeModal>
-      <SwipeModal visible={graphShown} onClose={() => setGraphShown(false)}>
+      <SwipeModal
+        visible={graphShown}
+        onClose={() => setGraphShown(false)}
+        height={Dimensions.get("window").height / 2 + 15}
+      >
         <LineChart
           data={times
             .filter(
-              ({ event, poolSize }) =>
+              ({ event, poolSize, isSplit }) =>
                 event === historyShown?.event &&
-                poolSize === historyShown?.poolSize,
+                poolSize === historyShown?.poolSize &&
+                (includeSplits ? true : isSplit === 0),
             )
             .sort((a, b) => {
               const [dayA, monthA, yearA] = a.date?.split("-") ?? [
@@ -810,6 +816,12 @@ function TimeTable({
           }
           showXOnHover
           hoverOffset={-60}
+        />
+        <Chip
+          label="Inclusief splits"
+          state={includeSplits}
+          onPress={() => setIncludeSplits(!includeSplits)}
+          // style={{ marginBottom: 5 }}
         />
       </SwipeModal>
       <SwipeModal
