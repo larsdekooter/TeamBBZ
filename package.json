@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "test": "jest --watchAll",
     "lint": "expo lint",
-    "update": "node update-version.js",
+    "update:version": "node update-version.js",
     "typecheck": "npx tsc --noEmit",
     "buildIOS": "eas build -p ios --profile preview"
   },
