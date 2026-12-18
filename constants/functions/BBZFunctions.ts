@@ -738,9 +738,11 @@ export async function getClubRecords() {
 }
 
 export function filterSwimmers(wedstrijd: Wedstrijd, programNumber: number) {
-  return wedstrijd.swimmers?.filter((swimmer) =>
-    swimmer.programs
-      ?.map(({ number }) => number)
-      .includes(programNumber.toString()),
+  return (
+    wedstrijd.swimmers?.filter((swimmer) =>
+      swimmer.programs
+        ?.map(({ number }) => number)
+        .includes(programNumber.toString()),
+    ) ?? []
   );
 }
