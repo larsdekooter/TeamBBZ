@@ -7,6 +7,7 @@
     "icon": "./assets/images/android-icon-foreground.png",
     "scheme": "teambbz",
     "userInterfaceStyle": "automatic",
+    "platforms": ["android", "ios"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ldekooter.TeamBBZ",
