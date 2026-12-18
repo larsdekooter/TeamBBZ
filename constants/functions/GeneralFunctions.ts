@@ -49,7 +49,7 @@ export async function time<T, S extends boolean = false>(
   const start = Date.now();
   const value = await func();
   const elapsed = Date.now() - start;
-  !options?.returnTime && options?.shouldLog
+  (options?.shouldLog ?? true)
     ? console.info(elapsed / 1000 + "s " + (options?.name ?? func.name))
     : null;
   const result = options?.returnTime

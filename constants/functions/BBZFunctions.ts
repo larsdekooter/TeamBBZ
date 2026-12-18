@@ -688,45 +688,39 @@ export function getAgeGroupsForClubrecord(
       "Senioren",
     ];
 }
-
+async function getClubrecordPage(url: string, name: string) {
+  return await time(() => fetch(url).then((res) => res.text()), {
+    name,
+    shouldLog: false,
+  });
+}
 export async function getClubRecords() {
-  const femalePage = await time(
-    () =>
-      fetch(
+  const [femalePage, malePage, relayMixedPage, relayFemalePage, relayMalePage] =
+    await Promise.all([
+      getClubrecordPage(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=1",
-      ).then((res) => res.text()),
-    { name: "Dames Estafettes Clubrecords", shouldLog: false },
-  );
-
-  const malePage = await time(
-    () =>
-      fetch(
+        "Dames Clubrecords",
+      ),
+      getClubrecordPage(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=1",
-      ).then((res) => res.text()),
-    { name: "Heren Clubrecords", shouldLog: false },
-  );
-
-  const relayMixedPage = await time(
-    () =>
-      fetch(
+        "Heren Clubrecords",
+      ),
+      getClubrecordPage(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Gemengd&estafette=4",
-      ).then((res) => res.text()),
-    { name: "Gemengde Estafettes Clubrecords", shouldLog: false },
-  );
-  const relayFemalePage = await time(
-    () =>
-      fetch(
+
+        "Gemengde Estafettes Clubrecords",
+      ),
+      getClubrecordPage(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=4",
-      ).then((res) => res.text()),
-    { name: "Dames Estafettes", shouldLog: false },
-  );
-  const relayMalePage = await time(
-    () =>
-      fetch(
+
+        "Dames Estafettes Clubrecords",
+      ),
+      getClubrecordPage(
         "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=4",
-      ).then((res) => res.text()),
-    { name: "Heren Estafette", shouldLog: false },
-  );
+
+        "Heren Estafettes Clubrecords",
+      ),
+    ]);
 
   const female = mapClubrecords(femalePage);
   const male = mapClubrecords(malePage);
