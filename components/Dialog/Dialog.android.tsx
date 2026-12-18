@@ -16,7 +16,7 @@ export default function Dialog({
       {visible && (
         <AlertDialog onDismissRequest={onClose}>
           <AlertDialog.Title>
-            <Text>{title}</Text>
+            <Text style={{ fontWeight: "bold" }}>{title}</Text>
           </AlertDialog.Title>
           <AlertDialog.Title>
             <Text style={{ typography: "displayLarge" }}>{title}</Text>
