@@ -19,11 +19,13 @@ export default function Dialog({
         onIsPresentedChange={visible ? onClose : undefined}
       >
         <Alert.Actions>
-          <Button
-            label={confirmMessage}
-            onPress={onConfirm}
-            role={roles?.confirm}
-          />
+          {confirmMessage && (
+            <Button
+              label={confirmMessage}
+              onPress={onConfirm}
+              role={roles?.confirm}
+            />
+          )}
           <Button label={dismissMessage} role={roles?.dismiss ?? "cancel"} />
         </Alert.Actions>
         <Alert.Message>

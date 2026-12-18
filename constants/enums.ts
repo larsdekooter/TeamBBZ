@@ -115,26 +115,32 @@ export interface SwitchProps {
   colors?: SwitchColors;
 }
 
-export interface DialogProps {
+export interface BaseDialogProps {
   title: string;
-  confirmMessage: string;
   dismissMessage: string;
   visible?: boolean;
   onClose: () => void;
   text: string;
-  onConfirm: () => void;
-  /**
-   * * Android only
-   */
+  /** Android only */
   colors?: {
     confirm?: Colors;
     dismiss?: Colors;
   };
-  /**
-   * * IOS Only
-   */
+  /** iOS only */
   roles?: {
     confirm?: ButtonRole;
     dismiss?: ButtonRole;
   };
 }
+
+type ConfirmActionProps =
+  | {
+      onConfirm: () => void;
+      confirmMessage: string;
+    }
+  | {
+      onConfirm?: undefined;
+      confirmMessage?: never;
+    };
+
+export type DialogProps = BaseDialogProps & ConfirmActionProps;

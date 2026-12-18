@@ -24,11 +24,13 @@ export default function Dialog({
           <AlertDialog.Text>
             <Text>{text}</Text>
           </AlertDialog.Text>
-          <AlertDialog.ConfirmButton>
-            <TextButton onClick={onConfirm}>
-              <Text color={colors?.confirm}>{confirmMessage}</Text>
-            </TextButton>
-          </AlertDialog.ConfirmButton>
+          {confirmMessage && (
+            <AlertDialog.ConfirmButton>
+              <TextButton onClick={onConfirm}>
+                <Text color={colors?.confirm}>{confirmMessage}</Text>
+              </TextButton>
+            </AlertDialog.ConfirmButton>
+          )}
           <AlertDialog.DismissButton>
             <TextButton onClick={onClose}>
               <Text color={colors?.dismiss}>{dismissMessage}</Text>
