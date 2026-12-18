@@ -74,6 +74,8 @@ import { useProfile } from "@/constants/context/ProfileContext";
 import Switch from "@/components/Switch/";
 import { Host, Picker, Row } from "@expo/ui";
 import { LIMIETEN } from "@/constants/WCKLimieten";
+import SegmentedControl from "@expo/ui/community/segmented-control";
+import Dialog from "@/components/Dialog";
 
 export default function Club() {
   const [schema, setSchema] = useState(
@@ -116,7 +118,10 @@ export default function Club() {
   const { profile } = useProfile();
 
   async function load<T>(func: () => Promise<T>): Promise<T> {
-    const { value: result } = await time(func, { returnTime: true });
+    const { value: result } = await time(func, {
+      returnTime: true,
+      shouldLog: false,
+    });
     setComponentsLoaded((p) => p + 1);
     return result;
   }
@@ -845,7 +850,7 @@ function WCKCalculator({
   const [shown, setShown] = useState(false);
   const [contentReady, setContentReady] = useState(false);
   const rotateAnim = useSharedValue("0deg");
-  const [state, setState] = useState<"PB" | "Recent">("PB");
+  const [state, setState] = useState<"PB" | "Recent" | "YEAR">("PB");
 
   const toggleExpand = useCallback(() => {
     setShown((prev) => {
@@ -877,6 +882,7 @@ function WCKCalculator({
   const [selectedSwimmer, setSelectedSwimmer] = useState(times[0]?.swimmer);
   const [age, setAge] = useState("99 jaar");
   const [gender, setGender] = useState<"male" | "female">("male");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const calculatedTimes = useMemo(() => {
     const swimmerTimes = times.filter(
@@ -889,9 +895,16 @@ function WCKCalculator({
     );
 
     const pbTimes =
-      state === "PB"
-        ? getFastestPerEvent(wckTimes)
-        : getLatestPerEvent(wckTimes);
+      state === "Recent"
+        ? getLatestPerEvent(wckTimes)
+        : getFastestPerEvent(
+            state === "PB"
+              ? wckTimes
+              : wckTimes.filter(
+                  ({ date }) =>
+                    date?.split("-")[2] === `${new Date().getFullYear()}`,
+                ),
+          );
 
     const limieten = LIMIETEN.filter(
       (l) =>
@@ -916,6 +929,21 @@ function WCKCalculator({
     const sums: Record<string, number> = {};
     const imDiff = events["100m Wisselslag"];
     if (imDiff === undefined) {
+      setErrorMessage("Geen 100m Wisselslag tijd gevonden in dit tijdsbestek!");
+      setState("PB");
+      toggleExpand();
+      return sums;
+    }
+
+    if (
+      !Object.keys(events).find((event) => event.includes("100m")) ||
+      !Object.keys(events).find((event) => event.includes("50m"))
+    ) {
+      setErrorMessage(
+        "Niet voldoende tijden bekend uit dit tijdsbestek om te kunnen rekenen!",
+      );
+      setState("PB");
+      toggleExpand();
       return sums;
     }
 
@@ -934,7 +962,6 @@ function WCKCalculator({
               events[fifty] + events[hundred] + imDiff;
           });
       });
-
     return sums;
   }, [age, gender, selectedSwimmer, times, state]);
 
@@ -978,9 +1005,16 @@ function WCKCalculator({
         time.swimmer === selectedSwimmer && time.event === "100m Wisselslag",
     );
     const picked =
-      state === "PB"
-        ? getFastestPerEvent(imTimes)[0]
-        : getLatestPerEvent(imTimes)[0];
+      state === "Recent"
+        ? getLatestPerEvent(imTimes)[0]
+        : getFastestPerEvent(
+            state === "PB"
+              ? imTimes
+              : imTimes.filter(
+                  ({ date }) =>
+                    date?.split("-")[2] === `${new Date().getFullYear()}`,
+                ),
+          )[0];
     return picked?.time ?? "-";
   }, [times, selectedSwimmer, state]);
 
@@ -992,9 +1026,16 @@ function WCKCalculator({
         time.isSplit === 0,
     );
     const list =
-      state === "PB"
-        ? getFastestPerEvent(filtered)
-        : getLatestPerEvent(filtered);
+      state === "Recent"
+        ? getLatestPerEvent(filtered)
+        : getFastestPerEvent(
+            state === "PB"
+              ? filtered
+              : filtered.filter(
+                  ({ date }) =>
+                    date?.split("-")[2] === `${new Date().getFullYear()}`,
+                ),
+          );
 
     const byEvent = new Map<string, string>();
     for (const entry of list) {
@@ -1070,6 +1111,13 @@ function WCKCalculator({
 
   return (
     <Fragment>
+      <Dialog
+        visible={errorMessage.length > 0}
+        title="Incomplete tijden"
+        text={errorMessage}
+        dismissMessage="Sluit"
+        onClose={() => setErrorMessage("")}
+      />
       <SwipeModal
         visible={shown}
         onClose={toggleExpand}
@@ -1082,52 +1130,20 @@ function WCKCalculator({
           <View
             style={{ flex: 1, width: "100%", alignItems: "center", gap: 10 }}
           >
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                width: "100%",
-                borderBottomWidth: 3,
-                borderColor: "grey",
-                alignItems: "center",
-                marginTop: -15,
-              }}
-            >
-              <Text
-                style={[
-                  {
-                    fontStyle: "italic",
-                    color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
-                  },
-                ]}
-              >
-                Snelste tijden
-              </Text>
-              <Switch
-                value={state === "Recent"}
-                colors={{
-                  checkedTrackColor:
-                    colorScheme === "dark"
-                      ? Colors.TransparantDarkOrange
-                      : Colors.Orange,
-                  checkedThumbColor:
-                    colorScheme === "dark" ? Colors.Orange : Colors.DarkOrange,
-                }}
-                onCheckedChange={(value) => {
-                  setState(value === true ? "Recent" : "PB");
-                }}
-              />
-              <Text
-                style={[
-                  {
-                    fontStyle: "italic",
-                    color: colorScheme === "dark" ? "lightgrey" : "darkgrey",
-                  },
-                ]}
-              >
-                Recente tijden
-              </Text>
-            </View>
+            <SegmentedControl
+              values={["PR's", "Nieuwste", new Date().getFullYear().toString()]}
+              selectedIndex={["PB", "Recent", "YEAR"].indexOf(state)}
+              onValueChange={(value) =>
+                setState(
+                  value === "PR's"
+                    ? "PB"
+                    : value === "Nieuwste"
+                      ? "Recent"
+                      : "YEAR",
+                )
+              }
+              style={{ width: "100%" }}
+            />
             <Host
               matchContents={{ vertical: true }}
               style={{ width: "75%" }}
