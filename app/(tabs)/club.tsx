@@ -884,7 +884,7 @@ function WCKCalculator({
   const [gender, setGender] = useState<"male" | "female">("male");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const calculatedTimes = useMemo(() => {
+  const { calculatedTimes, error } = useMemo(() => {
     const swimmerTimes = times.filter(
       ({ swimmer, poolSize }) =>
         swimmer === selectedSwimmer && poolSize === "25m",
@@ -929,22 +929,21 @@ function WCKCalculator({
     const sums: Record<string, number> = {};
     const imDiff = events["100m Wisselslag"];
     if (imDiff === undefined) {
-      setErrorMessage("Geen 100m Wisselslag tijd gevonden in dit tijdsbestek!");
-      setState("PB");
-      toggleExpand();
-      return sums;
+      return {
+        calculatedTimes: sums,
+        error: "Geen 100m Wisselslag tijd gevonden in dit tijdsbestek!",
+      };
     }
 
     if (
       !Object.keys(events).find((event) => event.includes("100m")) ||
       !Object.keys(events).find((event) => event.includes("50m"))
     ) {
-      setErrorMessage(
-        "Niet voldoende tijden bekend uit dit tijdsbestek om te kunnen rekenen!",
-      );
-      setState("PB");
-      toggleExpand();
-      return sums;
+      return {
+        calculatedTimes: sums,
+        error:
+          "Niet voldoende tijden bekend uit dit tijdsbestek om te kunnen rekenen!",
+      };
     }
 
     Object.keys(events)
@@ -962,11 +961,28 @@ function WCKCalculator({
               events[fifty] + events[hundred] + imDiff;
           });
       });
-    return sums;
+    return { calculatedTimes: sums };
   }, [age, gender, selectedSwimmer, times, state]);
 
+  if (error && errorMessage.length === 0 && shown) {
+    setTimeout(
+      () =>
+        (rotateAnim.value = withTiming("0deg", {
+          duration: 200,
+        })),
+      10,
+    );
+    setErrorMessage(error);
+    setState("PB");
+    setSelectedSwimmer(times[0]?.swimmer);
+    setShown(false);
+  }
+
   const swimmers = useMemo(() => {
-    return times.map(({ swimmer }) => swimmer).filter(filterDuplicates);
+    return times
+      .map(({ swimmer }) => swimmer)
+      .filter(filterDuplicates)
+      .sort();
   }, [times]);
 
   const ageOptions = useMemo(
