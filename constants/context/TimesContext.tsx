@@ -26,6 +26,7 @@ export function TimeProvider({ children }: { children: ReactNode }) {
 
   const refreshTimes = useCallback(async () => {
     if (!isReady) return;
+    await fixNames(await TeamBBZSQLite.sql<Time>`SELECT * FROM times`);
     setTimes(await TeamBBZSQLite.sql<Time>`SELECT * FROM times`);
   }, [isReady]);
 
@@ -41,3 +42,16 @@ export function TimeProvider({ children }: { children: ReactNode }) {
 }
 
 export const useTimes = () => useContext(TimeContext);
+
+async function fixNames(times: Time[]) {
+  for (const time of times) {
+    const { swimmer } = time;
+    const fixedSwimmer = swimmer
+      .replace(/\&eacute;/g, "é")
+      .replace(/\&ouml;/g, "ö")
+      .replace(/\&euml;/g, "ë");
+
+    if (swimmer === fixedSwimmer) continue;
+    await TeamBBZSQLite.sql`UPDATE times SET swimmer = ${fixedSwimmer} WHERE id = ${time.id}`;
+  }
+}
