@@ -79,25 +79,42 @@ export async function getResult(id: string, profile: Profile | null) {
             .replace(/(\d+)/g, "$1m")
             .replace(/(?<=\s)(.)/gm, (match) => match.toUpperCase())),
       );
+    if (
+      !table.times
+        .match(/(?<=<td align=right width=4%>)[\s\S]*?(?=<\/td>)/gm)![0]
+        .includes("Pnt")
+    ) {
+      table.times
+        .match(/(?<=<td align=right width=4%>)[\s\S]*?(?=<\/td>)/gm)![0]
+        .match(/<[\s\S]*?>\d*/gm)!
+        .forEach(
+          (m, i) =>
+            (obj.places[i] = m.replace("<br>", "").replace("<em id=f9>", "")),
+        );
 
-    table.times
-      .match(/(?<=<td align=right width=4%>)[\s\S]*?(?=<\/td>)/gm)![0]
-      .match(/<[\s\S]*?>\d*/gm)!
-      .forEach(
+      timeMatches[2].split("<br>").forEach((m, i) => (obj.times[i] = m));
+      timeMatches[3].split("<br>").forEach(
         (m, i) =>
-          (obj.places[i] = m.replace("<br>", "").replace("<em id=f9>", "")),
+          (obj.pbs[i] = m
+            .replace("<i>", "")
+            .replace("</i>", "")
+            .replace(/&#8211;/gm, "-")),
       );
-
-    timeMatches[2].split("<br>").forEach((m, i) => (obj.times[i] = m));
-    timeMatches[3].split("<br>").forEach(
-      (m, i) =>
-        (obj.pbs[i] = m
-          .replace("<i>", "")
-          .replace("</i>", "")
-          .replace(/&#8211;/gm, "-")),
-    );
-    timeMatches[4].split("<br>").forEach((m, i) => (obj.percentages[i] = m));
-    timeMatches[5]
+      timeMatches[4].split("<br>").forEach((m, i) => (obj.percentages[i] = m));
+    } else {
+      timeMatches[1].split("<br>").forEach((m, i) => (obj.times[i] = m));
+      timeMatches[2].split("<br>").forEach(
+        (m, i) =>
+          (obj.pbs[i] = m
+            .replace("<i>", "")
+            .replace("</i>", "")
+            .replace(/&#8211;/gm, "-")),
+      );
+      timeMatches[3]
+        .split("<br>")
+        .forEach((m, i) => (obj.percentages[i] = m.includes("%") ? m : "100%"));
+    }
+    timeMatches[timeMatches.length - 1]
       .split("<br>")
       .forEach((m, i) =>
         m.length > 0 ? (obj.points[i] = m.replace(/[^\d]/gm, "")) : null,
@@ -170,7 +187,7 @@ async function updateDatabaseFromResultPage(
             $meet: meet,
             $location: location,
             $swimmer: result.name,
-            $isSplit: result.places[i].length === 0,
+            $isSplit: (result.places[i]?.length ?? 1) === 0,
           })
           .catch((e) => console.error(e));
       }

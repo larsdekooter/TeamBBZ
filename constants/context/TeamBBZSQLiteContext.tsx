@@ -40,6 +40,8 @@ export function TeamBBZSQLiteProvider({ children }: { children: ReactNode }) {
 
             CONSTRAINT unique_swimmer_performance UNIQUE (swimmer, event, time, poolSize, date)
           )`,
+        // Delete broken times
+        TeamBBZSQLite.sql`DELETE FROM times WHERE points = ''`,
       ]);
       setIsReady(true);
     };
