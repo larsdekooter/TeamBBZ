@@ -1521,7 +1521,12 @@ function TimesHeader({
               .map(({ swimmer }) => swimmer)
               .filter(filterDuplicates)
               .filter((v): v is string => v != undefined)
-              .sort()
+              .sort(
+                profile.sortLastName === 1
+                  ? (a, b) =>
+                      a.split(" ").at(-1)!.localeCompare(b.split(" ").at(-1)!)
+                  : undefined,
+              )
               .map((swimmer) => (
                 <Picker.Item label={swimmer} value={swimmer} />
               ))}

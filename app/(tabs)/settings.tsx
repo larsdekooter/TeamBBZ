@@ -184,6 +184,32 @@ export default function Settings() {
           </View>
           <View
             style={{
+              flexDirection: "column",
+              paddingHorizontal: 15,
+              borderTopColor: "grey",
+              borderTopWidth: 1,
+              paddingTop: 10,
+              justifyContent: "center",
+              marginBottom: 10,
+              alignItems: "center",
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>Sorteer tijden op</Text>
+            <SegmentedControl
+              values={["Voornaam", "Achternaam"]}
+              selectedIndex={profile.sortLastName ?? 0}
+              onChange={async (event) => {
+                await TeamBBZSQLite.sql`
+                  UPDATE profile 
+                  SET sortLastName = ${event.nativeEvent.selectedSegmentIndex}
+                  WHERE id = 1;`;
+                await refreshProfile();
+              }}
+              style={{ width: "100%" }}
+            />
+          </View>
+          <View
+            style={{
               flexDirection: "row",
               paddingHorizontal: 15,
               borderTopColor: "grey",

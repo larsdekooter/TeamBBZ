@@ -879,6 +879,8 @@ function WCKCalculator({
   }));
 
   const { times } = useTimes();
+  const { profile } = useProfile();
+
   const [selectedSwimmer, setSelectedSwimmer] = useState(times[0]?.swimmer);
   const [age, setAge] = useState("99 jaar");
   const [gender, setGender] = useState<"male" | "female">("male");
@@ -982,7 +984,11 @@ function WCKCalculator({
     return times
       .map(({ swimmer }) => swimmer)
       .filter(filterDuplicates)
-      .sort();
+      .sort(
+        profile!.sortLastName === 1
+          ? (a, b) => a.split(" ").at(-1)!.localeCompare(b.split(" ").at(-1)!)
+          : undefined,
+      );
   }, [times]);
 
   const ageOptions = useMemo(

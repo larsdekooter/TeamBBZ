@@ -26,6 +26,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   const refreshProfile = useCallback(async () => {
     if (!isReady) return;
+    if (profile === null) await checkTable();
     const pr = await TeamBBZSQLite.db.getFirstAsync<Profile>(
       "SELECT * FROM profile",
     );
@@ -44,3 +45,14 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 }
 
 export const useProfile = () => useContext(ProfileContext);
+
+async function checkTable() {
+  const count = ((await TeamBBZSQLite.db.getFirstAsync<{
+    "COUNT(*)": number;
+  }>(
+    "SELECT COUNT(*) FROM pragma_table_info('profile') WHERE name='sortLastName'",
+  )!) ?? {})["COUNT(*)"];
+  if (count === 0) {
+    await TeamBBZSQLite.sql`ALTER TABLE profile ADD sortLastName BOOLEAN NULL`;
+  }
+}

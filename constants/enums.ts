@@ -74,6 +74,7 @@ export interface Profile {
   country: string;
   devMode?: number;
   autoSaveTimes?: number;
+  sortLastName?: 1 | 0;
 }
 
 export interface Settings {
