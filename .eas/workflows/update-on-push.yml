@@ -6,13 +6,9 @@ on:
       - "*"
 
 jobs:
-  publish_update_android:
+  publish_update:
     type: update
     params:
       branch: ${{ github.ref_name || "default" }}
-      platform: android
-  publish_update_ios:
-    type: update
-    params:
-      branch: ${{ github.ref_name || "default" }}
-      platform: ios
+      channel: preview
+      message: ${{ github.commit_message }}
