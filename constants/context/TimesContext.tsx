@@ -26,7 +26,8 @@ export function TimeProvider({ children }: { children: ReactNode }) {
 
   const refreshTimes = useCallback(async () => {
     if (!isReady) return;
-    await fixNames(await TeamBBZSQLite.sql<Time>`SELECT * FROM times`);
+    if (times.length === 0)
+      await fixNames(await TeamBBZSQLite.sql<Time>`SELECT * FROM times`);
     setTimes(await TeamBBZSQLite.sql<Time>`SELECT * FROM times`);
   }, [isReady]);
 
@@ -52,6 +53,12 @@ async function fixNames(times: Time[]) {
       .replace(/\&euml;/g, "ë");
 
     if (swimmer === fixedSwimmer) continue;
-    await TeamBBZSQLite.sql`UPDATE times SET swimmer = ${fixedSwimmer} WHERE id = ${time.id}`;
+    try {
+      await TeamBBZSQLite.sql`UPDATE times SET swimmer = ${fixedSwimmer} WHERE id = ${time.id}`;
+    } catch (error) {
+      if (`${error}`.includes("UNIQUE constraint failed")) {
+        await TeamBBZSQLite.sql`DELETE FROM times WHERE id = ${time.id}`;
+      }
+    }
   }
 }

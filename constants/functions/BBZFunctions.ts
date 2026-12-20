@@ -59,7 +59,10 @@ export async function getResult(id: string, profile: Profile | null) {
     )!;
 
     const obj = {
-      name: personMatches[0],
+      name: personMatches[0]
+        .replace(/\&eacute;/g, "é")
+        .replace(/\&ouml;/g, "ö")
+        .replace(/\&euml;/g, "ë"),
       birtDate: personMatches[1],
       id: personMatches[2],
       team: personMatches[3],
