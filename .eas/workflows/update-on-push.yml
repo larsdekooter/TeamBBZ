@@ -9,6 +9,5 @@ jobs:
   publish_update:
     type: update
     params:
-      branch: ${{ github.ref_name || "default" }}
       channel: preview
       message: ${{ github.commit_message }}
