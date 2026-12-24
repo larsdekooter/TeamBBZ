@@ -40,7 +40,7 @@ export default function Timer({
         paddingHorizontal: 10,
         flexDirection: "row",
         elevation: 55,
-        bottom: 16,
+        top: 10,
         right: 16,
       }}
     >

@@ -999,12 +999,17 @@ function TimeTable({
           <SectionComponent
             title={stroke.charAt(0).toUpperCase() + stroke.slice(1)}
             bold
-            containerStyle={{
-              borderColor:
-                swimmerSelected === profile.username
-                  ? Colors.Orange
-                  : Colors.Blue,
-            }}
+            containerStyle={(isExpanded) => [
+              {
+                borderColor:
+                  swimmerSelected === profile.username
+                    ? Colors.Orange
+                    : Colors.Blue,
+              },
+              stroke === "wisselslag" && isExpanded
+                ? { marginBottom: 120 }
+                : undefined,
+            ]}
             key={stroke}
           >
             <FlatList

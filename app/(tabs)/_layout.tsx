@@ -1,20 +1,34 @@
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import FontAwesome5 from "@react-native-vector-icons/fontawesome5";
-import { Tabs } from "expo-router";
 import {
-  DynamicColorIOS,
-  Image,
-  StyleSheet,
-  useColorScheme,
+  Tabs,
+  TabList,
+  TabTrigger,
+  TabSlot,
+  TabTriggerSlotProps,
+} from "expo-router/ui";
+import {
   View,
+  Pressable,
+  Image,
+  useColorScheme,
+  Platform,
+  DynamicColorIOS,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import React, { ComponentRef, Ref, useRef } from "react";
 import { Colors } from "@/constants/enums";
-import { Platform } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { NativeTabs } from "expo-router/native-tabs";
 
 export default function TabLayout() {
+  const iconSize = 25;
+  const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
-  const iconSize = 35;
+  const fadeColor =
+    colorScheme === "light" ? Colors.LightBackground : Colors.DarkBackground;
+  const fadeHeight = insets.bottom + 140;
+
   if (Platform.OS === "ios") {
     return (
       <NativeTabs
@@ -55,124 +69,138 @@ export default function TabLayout() {
       </NativeTabs>
     );
   }
+
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors.Orange,
-        tabBarInactiveTintColor: "grey",
-        animation: "shift",
-        tabBarShowLabel: false,
-        tabBarLabelStyle: { height: 0 },
-        tabBarStyle: {
+    <Tabs>
+      <TabSlot />
+      <LinearGradient
+        pointerEvents="none"
+        colors={[`${fadeColor}00`, `${fadeColor}99`, `${fadeColor}F2`]}
+        locations={[0, 0.5, 1]}
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: fadeHeight,
+        }}
+      />
+      <TabList
+        style={{
+          justifyContent: "center",
+          alignSelf: "center",
           backgroundColor:
-            colorScheme == "dark"
-              ? Colors.DarkBackground
-              : Colors.LightBackground,
-          height: 60,
-        },
-        sceneStyle: {
-          backgroundColor:
-            colorScheme === "dark"
-              ? Colors.DarkBackground
-              : Colors.LightBackground,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome
-              size={iconSize}
-              name="home"
-              color={color}
-              style={{ height: 40, marginTop: 20, marginBottom: 10, width: 40 }}
-            />
-          ),
-          headerShown: false,
+            colorScheme === "light"
+              ? Colors.LightTabBackground
+              : Colors.DarkTabBackground,
+          margin: 5,
+          padding: 5,
+          bottom: insets.bottom,
+          gap: 10,
+          borderRadius: 250,
+          position: "absolute",
+          borderColor: Colors.Orange,
+          alignItems: "center",
         }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profiel",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome5
-              size={iconSize}
-              name="swimmer"
-              color={color}
-              style={[
-                { height: 40, marginTop: 20, marginBottom: 10, width: 40 },
-                { transform: [{ rotateY: "180deg" }] },
-              ]}
-              iconStyle="solid"
-            />
-          ),
-          headerShown: false,
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="times"
-        options={{
-          title: "Tijden",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome5
-              size={iconSize}
-              name="swimmer"
-              color={color}
-              style={[
-                { height: 40, marginTop: 20, marginBottom: 10, width: 40 },
-                { transform: [{ rotateY: "180deg" }] },
-              ]}
-              iconStyle="solid"
-            />
-          ),
-          headerShown: false,
-        }}
-      />
-      <Tabs.Screen
-        name="club"
-        options={{
-          title: "TeamBBZ",
-          tabBarIcon: ({ color, focused }) => {
-            return (
+      >
+        <TabTrigger name="index" href="/" asChild>
+          <TabButton>
+            {(isFocused) => (
+              <FontAwesome
+                size={iconSize}
+                name="home"
+                color={isFocused ? Colors.Orange : "grey"}
+              />
+            )}
+          </TabButton>
+        </TabTrigger>
+
+        <TabTrigger name="times" href="/times" asChild>
+          <TabButton>
+            {(isFocused) => (
+              <FontAwesome5
+                size={iconSize}
+                name="swimmer"
+                color={isFocused ? Colors.Orange : "grey"}
+                style={[{ transform: [{ rotateY: "180deg" }] }]}
+                iconStyle="solid"
+              />
+            )}
+          </TabButton>
+        </TabTrigger>
+
+        <TabTrigger name="club" href="/club" asChild>
+          <TabButton>
+            {(isFocused) => (
               <Image
                 source={
                   colorScheme === "dark"
                     ? require("../../assets/images/teambbz.png")
                     : require("../../assets/images/teambbz-dark.png")
                 }
-                style={[
-                  {
-                    height: iconSize,
-                    width: iconSize,
-                    tintColor: !focused ? "grey" : undefined,
-                  },
-                  { height: 40, marginTop: 20, marginBottom: 10, width: 40 },
-                ]}
+                style={{
+                  height: iconSize,
+                  width: iconSize,
+                  tintColor: !isFocused ? "grey" : undefined,
+                }}
               />
-            );
-          },
-          headerShown: false,
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Instellingen",
-          tabBarIcon: ({ color }) => (
-            <FontAwesome
-              size={iconSize}
-              name="cog"
-              color={color}
-              style={{ height: 40, marginTop: 20, marginBottom: 10, width: 40 }}
-            />
-          ),
-          headerShown: false,
-        }}
-      />
+            )}
+          </TabButton>
+        </TabTrigger>
+
+        <TabTrigger name="settings" href="/settings" asChild>
+          <TabButton>
+            {(isFocused) => (
+              <FontAwesome
+                name="cog"
+                size={iconSize}
+                color={isFocused ? Colors.Orange : "grey"}
+              />
+            )}
+          </TabButton>
+        </TabTrigger>
+      </TabList>
     </Tabs>
+  );
+}
+
+type TabButtonProps = Omit<TabTriggerSlotProps, "children" | "ref"> & {
+  ref?: Ref<ComponentRef<typeof Pressable>>;
+  children: (isFocused: boolean) => React.ReactNode;
+};
+
+function TabButton({ children, isFocused, ref, ...props }: TabButtonProps) {
+  const colorScheme = useColorScheme();
+  return (
+    <View style={{ borderRadius: 25, overflow: "hidden" }}>
+      <Pressable
+        ref={ref}
+        {...props}
+        android_ripple={{
+          color: "rgba(239, 139, 34, 0.22)",
+          borderless: false,
+          foreground: true,
+        }}
+        style={[
+          {
+            backgroundColor:
+              colorScheme === "light"
+                ? Colors.LightTabBackground
+                : Colors.DarkTabBackground,
+            borderRadius: 25,
+            paddingHorizontal: 20,
+            paddingVertical: 13,
+          },
+          isFocused && {
+            backgroundColor:
+              colorScheme === "light"
+                ? "#f3f3f3"
+                : Colors.DarkTabTriggerBackground,
+          },
+        ]}
+      >
+        {children(Boolean(isFocused))}
+      </Pressable>
+    </View>
   );
 }

@@ -29,7 +29,7 @@ export default function Timer({
         paddingVertical: 16,
         paddingHorizontal: 10,
         elevation: 55,
-        bottom: 16,
+        bottom: 71,
         right: 16,
       }}
     >

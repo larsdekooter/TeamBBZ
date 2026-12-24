@@ -42,9 +42,9 @@ export enum Strokes {
 
 export enum Colors {
   Orange = "#ef8b22",
-  DarkBackground = "#181c20",
+  DarkBackground = "#060a13",
   LightBackground = "#f3f3f3",
-  ModalDarkBackground = "#2a3137",
+  ModalDarkBackground = "#181c20",
   SelectedGreen = "#133914",
   ModalLightBackground = "#f3f5f6",
   CheckboxGreen = "#b7f1b9",
@@ -63,6 +63,9 @@ export enum Colors {
   LightModeGreen = "#3fb911",
   Blue = "#00b9e4",
   DarkOrange = "#C26C0F",
+  DarkTabBackground = "#1e1f23",
+  LightTabBackground = "#e1e0dc",
+  DarkTabTriggerBackground = "#39393b",
 }
 
 export interface Profile {
