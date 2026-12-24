@@ -43,7 +43,9 @@ export default function SectionComponent({
   loading?: boolean;
   bold?: boolean;
   width?: DimensionValue;
-  containerStyle?: StyleProp<ViewStyle>;
+  containerStyle?:
+    | StyleProp<ViewStyle>
+    | ((isExpanded: boolean) => StyleProp<ViewStyle>);
   titleStyle?: StyleProp<TextStyle>;
   numberOfTitleLines?: number;
   height?: number;
@@ -89,7 +91,9 @@ export default function SectionComponent({
           overflow: "hidden",
           marginVertical: 10,
         },
-        containerStyle,
+        typeof containerStyle === "function"
+          ? containerStyle(isExpanded)
+          : containerStyle,
       ]}
       onPress={(e) => {
         toggleExpand();
