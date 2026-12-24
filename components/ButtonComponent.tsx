@@ -1,6 +1,6 @@
 import { StyleProp, useColorScheme, ViewStyle } from "react-native";
 import { Pressable, PressableProps } from "react-native";
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 
 /**
  * TODO: May need to comment react-native and uncommment react-native-gesture-handler.
@@ -10,16 +10,14 @@ import { Colors } from "@/constants/enums";
 type ButtonComponentProps = PressableProps & { style: StyleProp<ViewStyle> };
 
 export default function ButtonComponent(props: ButtonComponentProps) {
-  const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
+
   return (
     <Pressable
       {...props}
       style={[
         {
-          backgroundColor:
-            colorScheme === "light"
-              ? Colors.LightBackground
-              : Colors.DarkBackground,
+          backgroundColor: ThemeColors.Background,
           borderRadius: 8,
           display: "flex",
           alignItems: "center",

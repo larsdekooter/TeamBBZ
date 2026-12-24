@@ -1,6 +1,5 @@
 import { Stack } from "expo-router/stack";
 import { useColorScheme } from "react-native";
-import { Colors } from "@/constants/enums";
 import { useEffect } from "react";
 import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import { handleFileUpload, handleTimeUpload } from "@/constants/functions";
@@ -10,6 +9,7 @@ import { TeamBBZSQLiteProvider } from "@/constants/context/TeamBBZSQLiteContext"
 import * as Updates from "expo-updates";
 import { TimeProvider } from "@/constants/context/TimesContext";
 import { ProfileProvider } from "@/constants/context/ProfileContext";
+import { ColorProvider, useColors } from "@/constants/context/ColorContext";
 
 export default function Layout() {
   if (process.env.APP_VARIANT !== "development") {
@@ -46,23 +46,25 @@ export default function Layout() {
 
     return () => sub.remove();
   }, []);
+
   const colorScheme = useColorScheme();
+  const { ThemeColors } = useColors();
+
   return (
     <TeamBBZSQLiteProvider>
       <TimeProvider>
         <ProfileProvider>
-          <Stack
-            screenOptions={{
-              contentStyle: {
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? Colors.DarkBackground
-                    : Colors.LightBackground,
-              },
-            }}
-          >
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          </Stack>
+          <ColorProvider>
+            <Stack
+              screenOptions={{
+                contentStyle: {
+                  backgroundColor: ThemeColors.Background,
+                },
+              }}
+            >
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            </Stack>
+          </ColorProvider>
         </ProfileProvider>
       </TimeProvider>
     </TeamBBZSQLiteProvider>

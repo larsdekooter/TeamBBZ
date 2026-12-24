@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import {
   StyleProp,
   Text,
@@ -16,6 +16,7 @@ type TextInputComponentProps = {
 
 export default function TextInputComponent(props: TextInputComponentProps) {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
   return (
     <View style={props.contentContainerStyle}>
       <TextInput
@@ -30,8 +31,8 @@ export default function TextInputComponent(props: TextInputComponentProps) {
             borderColor: props.errorMessage
               ? Colors.ErrorRedBorder
               : colorScheme === "light"
-              ? "grey"
-              : "",
+                ? "grey"
+                : "",
             borderWidth: colorScheme === "light" || props.errorMessage ? 2 : 0,
             textAlignVertical: "center",
             paddingVertical: 0,

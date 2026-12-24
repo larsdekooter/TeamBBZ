@@ -13,7 +13,6 @@ import { ReactNode, useState } from "react";
 import { textColor } from "@/constants/functions";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import SkeletonLoader from "./SkeletonLoader";
-import { Colors } from "@/constants/enums";
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -21,6 +20,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { rotate } from "@expo/ui/jetpack-compose/modifiers";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function SectionComponent({
   children,
@@ -55,6 +55,7 @@ export default function SectionComponent({
   const rotateAnim = useSharedValue("0deg");
   const heightAnim = useSharedValue(0);
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
 
   const toggleExpand = () => {
     if (disabled) return;

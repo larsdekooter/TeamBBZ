@@ -63,7 +63,7 @@ import Dropdown from "@/components/Dropdown";
 import SwipeModal from "@/components/SwipeModal";
 import { ScrollView } from "react-native-gesture-handler";
 import SkeletonLoader from "@/components/SkeletonLoader";
-import { Colors, Profile } from "@/constants/enums";
+import { Profile } from "@/constants/enums";
 import { useFocusEffect } from "expo-router";
 import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import Timer from "@/components/Timer";
@@ -76,6 +76,7 @@ import { Host, Picker, Row } from "@expo/ui";
 import { LIMIETEN } from "@/constants/WCKLimieten";
 import SegmentedControl from "@expo/ui/community/segmented-control";
 import Dialog from "@/components/Dialog";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function Club() {
   const [schema, setSchema] = useState(
@@ -235,6 +236,7 @@ function ResultsComponent({
   const { refreshTimes } = useTimes();
   const [resultLoadingTime, setResultLoadingTime] = useState("0");
   const { profile } = useProfile();
+  const { Colors, ThemeColors } = useColors();
 
   return (
     <Fragment>
@@ -287,12 +289,8 @@ function ResultsComponent({
                           color:
                             parseInt(item.percentages[index]) <= 100 &&
                             !isImprovement(item.times[index], item.pbs[index])
-                              ? colorScheme === "dark"
-                                ? Colors.DarkmodeRed
-                                : Colors.LightmodeRed
-                              : colorScheme === "dark"
-                                ? Colors.DarkmodeGreen
-                                : Colors.LightModeGreen,
+                              ? ThemeColors.Red
+                              : ThemeColors.Green,
                         },
                       ]}
                     >
@@ -305,12 +303,8 @@ function ResultsComponent({
                           color:
                             parseInt(item.percentages[index]) <= 100 &&
                             !isImprovement(item.times[index], item.pbs[index])
-                              ? colorScheme === "dark"
-                                ? Colors.DarkmodeRed
-                                : Colors.LightmodeRed
-                              : colorScheme === "dark"
-                                ? Colors.DarkmodeGreen
-                                : Colors.LightModeGreen,
+                              ? ThemeColors.Red
+                              : ThemeColors.Green,
                           width: "15%",
                         },
                       ]}
@@ -469,6 +463,7 @@ function CompetitieStandComponent({
   const sortedStanden = competitieStanden.sort((a, b) => b.total - a.total);
   const huidigePlek =
     sortedStanden.findIndex(({ team }) => team === "De Biesboschzwemmers") + 1;
+  const { Colors, ThemeColors } = useColors();
 
   return (
     <Fragment>
@@ -663,6 +658,8 @@ function SchemaComponent({
   const [date, setDate] = useState(new Date());
   const [schemaLoading, setSchemaLoading] = useState(false);
 
+  const { Colors, ThemeColors } = useColors();
+
   const toggleExpand = () => {
     setShown(!shown);
     rotateAnim.value = withTiming(shown ? "0deg" : "180deg", {
@@ -715,10 +712,7 @@ function SchemaComponent({
               onPress={() => setDatePickerShown(true)}
               style={{
                 aspectRatio: 1 / 1,
-                backgroundColor:
-                  colorScheme === "dark"
-                    ? Colors.ModalDarkBackground
-                    : Colors.ModalLightBackground,
+                backgroundColor: ThemeColors.ModalBackground,
                 height: 50,
                 padding: 10,
                 marginLeft: 20,
@@ -880,6 +874,7 @@ function WCKCalculator({
 
   const { times } = useTimes();
   const { profile } = useProfile();
+  const { Colors, ThemeColors } = useColors();
 
   const [selectedSwimmer, setSelectedSwimmer] = useState(times[0]?.swimmer);
   const [age, setAge] = useState("99 jaar");
@@ -1094,12 +1089,7 @@ function WCKCalculator({
           flexDirection: "row",
           justifyContent: "space-between",
           borderRadius: 6,
-          borderColor:
-            index === 0
-              ? colorScheme === "dark"
-                ? Colors.DarkmodeGreen
-                : Colors.LightModeGreen
-              : "grey",
+          borderColor: index === 0 ? ThemeColors.Green : "grey",
           borderWidth: index === 0 ? 3 : 1,
           padding: 5,
           marginVertical: 5,
@@ -1226,10 +1216,7 @@ function WCKCalculator({
             <View
               style={{
                 width: "100%",
-                borderColor:
-                  colorScheme === "dark"
-                    ? Colors.DarkmodeGreen
-                    : Colors.LightModeGreen,
+                borderColor: ThemeColors.Green,
                 flexDirection: "row",
                 justifyContent: "space-between",
                 padding: 5,
@@ -1307,6 +1294,8 @@ function WedstrijdenComponent({
   const [chosenProgram, setChosenProgram] = useState([] as number[]);
   const [inschrijfLoading, setInschrijfLoading] = useState(false);
 
+  const { Colors, ThemeColors } = useColors();
+
   return (
     <Fragment>
       <SwipeModal
@@ -1373,7 +1362,7 @@ function WedstrijdenComponent({
               paddingVertical: 10,
               marginBottom: 5,
               marginTop: 10,
-              backgroundColor: Colors.ModalDarkBackground,
+              backgroundColor: ThemeColors.ModalBackground,
             }}
           >
             <Text style={[textColor(colorScheme)]}>Schrijf in</Text>
@@ -1395,9 +1384,7 @@ function WedstrijdenComponent({
                       backgroundColor: !chosenProgram.includes(
                         parseInt(item.name.split(/\s/)[0]),
                       )
-                        ? colorScheme === "dark"
-                          ? Colors.ModalDarkBackground
-                          : Colors.ModalLightBackground
+                        ? ThemeColors.ModalBackground
                         : Colors.SelectedBackground,
                       margin: 5,
                       flex: 1,
@@ -1433,9 +1420,7 @@ function WedstrijdenComponent({
                         backgroundColor: !chosenProgram.includes(
                           parseInt(item.name.split(/\s/)[0]),
                         )
-                          ? colorScheme === "dark"
-                            ? Colors.ModalDarkBackground
-                            : Colors.ModalLightBackground
+                          ? ThemeColors.ModalBackground
                           : Colors.CheckboxGreen,
                         borderColor: "#fff",
                         borderWidth: 1,
@@ -1674,6 +1659,8 @@ function ClubrecordsComponent({
     locations: [],
     meets: [],
   } as Clubrecord | RelayClubrecord);
+
+  const { Colors, ThemeColors } = useColors();
 
   return (
     <Fragment>

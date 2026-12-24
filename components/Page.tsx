@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function Page({
   children,
@@ -17,6 +17,8 @@ export default function Page({
   style?: StyleProp<ViewStyle>;
 }) {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
+
   // if (Platform.OS === "ios") {
   //   return (
   //     <GestureHandlerRootView
@@ -36,17 +38,17 @@ export default function Page({
       <SafeAreaView
         style={{
           flex: 1,
-          backgroundColor:
-            colorScheme === "light"
-              ? Colors.LightBackground
-              : Colors.DarkBackground,
+          backgroundColor: ThemeColors.Background,
         }}
       >
         <GestureHandlerRootView
           style={[
-            colorScheme === "light"
-              ? stylesLight.container
-              : stylesDark.container,
+            {
+              flex: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              backgroundColor: ThemeColors.Background,
+            },
             style,
           ]}
         >
@@ -56,26 +58,3 @@ export default function Page({
     </SafeAreaProvider>
   );
 }
-const stylesLight = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: Colors.LightBackground,
-  },
-  text: {
-    color: "#000",
-  },
-});
-
-const stylesDark = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: Colors.DarkBackground,
-  },
-  text: {
-    color: "#FFF",
-  },
-});

@@ -1,5 +1,5 @@
 import { ColorSchemeName } from "react-native";
-import { Colors, Time } from "../enums";
+import { DarkModeColors, LightModeColors, Time } from "../enums";
 import { DateRegexes } from "../regex";
 import { convertTimestringToNumber } from "./TimeFunctions";
 
@@ -62,13 +62,12 @@ export async function time<T, S extends boolean = false>(
 export function percentageColor(
   percentage: string,
   colorScheme: ColorSchemeName | null,
+  ThemeColors: typeof DarkModeColors | typeof LightModeColors,
 ) {
   if (parseFloat(percentage) >= 100) {
-    if (colorScheme === "light") return Colors.LightModeGreen;
-    return Colors.DarkmodeGreen;
+    return ThemeColors.Green;
   }
-  if (colorScheme === "light") return Colors.LightmodeRed;
-  return Colors.DarkmodeRed;
+  return ThemeColors.Red;
 }
 
 export function filterDuplicates<T>(value: T, index: number, array: T[]) {

@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import {
   GestureResponderEvent,
@@ -20,6 +20,7 @@ export default function CheckBox({
   style,
 }: CheckBoxProps) {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
 
   return (
     <Pressable
@@ -28,7 +29,7 @@ export default function CheckBox({
         {
           backgroundColor: !checked
             ? colorScheme === "dark"
-              ? Colors.ModalDarkBackground
+              ? ThemeColors.Background
               : "#fff"
             : Colors.Orange,
           width: 30,

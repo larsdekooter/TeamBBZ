@@ -1,4 +1,4 @@
-import { Colors, DialogProps } from "@/constants/enums";
+import { DialogProps } from "@/constants/enums";
 import { AlertDialog, Host, Text, TextButton } from "@expo/ui/jetpack-compose";
 
 export default function Dialog({

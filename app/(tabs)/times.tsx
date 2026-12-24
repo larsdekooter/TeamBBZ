@@ -5,7 +5,7 @@ import Page from "@/components/Page";
 import SectionComponent from "@/components/SectionComponent";
 import SwipeModal from "@/components/SwipeModal";
 import TextInputComponent from "@/components/TextInputComponent";
-import { Colors, Profile, SwimrakingEventId, Time } from "@/constants/enums";
+import { Profile, SwimrakingEventId, Time } from "@/constants/enums";
 import {
   convertTimeNumberToString,
   convertTimestringToNumber,
@@ -62,9 +62,13 @@ import FontAwesome from "@react-native-vector-icons/fontawesome";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { TimeProvider, useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function Times() {
   const { profile, refreshProfile } = useProfile();
+  const { times, refreshTimes } = useTimes();
+  const { Colors, ThemeColors } = useColors();
+
   const [swimmerSelected, setSwimmerSelected] = useState(
     profile?.username ?? "",
   );
@@ -76,7 +80,6 @@ export default function Times() {
   );
   const [insertTimeStatement, setInsertTimeStatement] =
     useState<SQLiteStatement | null>(null);
-  const { times, refreshTimes } = useTimes();
   const [uploadLoading, setUploadLoading] = useState(false);
   const [profileInput, setProfileInput] = useState<Profile>({} as Profile);
   const [usePointGraph, setUsePointGraph] = useState(false);
@@ -306,9 +309,7 @@ export default function Times() {
               rings={4}
               fillColor={
                 swimmerSelected === profile.username
-                  ? colorScheme === "light"
-                    ? Colors.TransparantLightOrange
-                    : Colors.TransparantDarkOrange
+                  ? ThemeColors.TransparantOrange
                   : undefined
               }
               strokeColor={
@@ -455,10 +456,7 @@ export default function Times() {
                               paddingHorizontal: 10,
                               margin: 5,
                               borderRadius: 6,
-                              backgroundColor:
-                                colorScheme === "dark"
-                                  ? Colors.DarkBackground
-                                  : Colors.LightBackground,
+                              backgroundColor: ThemeColors.Background,
                             }}
                           >
                             <Text style={[textColor(colorScheme)]}>{item}</Text>
@@ -466,10 +464,7 @@ export default function Times() {
                         );
                       }}
                       dropdownStyle={{
-                        backgroundColor:
-                          colorScheme === "dark"
-                            ? Colors.DarkBackground
-                            : Colors.LightBackground,
+                        backgroundColor: ThemeColors.Background,
                       }}
                       maxHeight={200}
                     />
@@ -632,6 +627,8 @@ function TimeTable({
   );
   const [includeSplits, setIncludeSplits] = useState(true);
 
+  const { Colors, ThemeColors } = useColors();
+
   return (
     <Fragment>
       <SwipeModal
@@ -713,10 +710,7 @@ function TimeTable({
               setHistoryShown(overviewShown);
             }}
             style={{
-              backgroundColor:
-                colorScheme === "dark"
-                  ? Colors.ModalDarkBackground
-                  : Colors.ModalLightBackground,
+              backgroundColor: ThemeColors.ModalBackground,
               paddingVertical: 10,
               borderColor:
                 swimmerSelected === profile.username
@@ -842,10 +836,7 @@ function TimeTable({
           <ButtonComponent
             style={{
               paddingVertical: 10,
-              backgroundColor:
-                colorScheme === "light"
-                  ? Colors.ModalLightBackground
-                  : Colors.ModalDarkBackground,
+              backgroundColor: ThemeColors.ModalBackground,
               marginHorizontal: 10,
               paddingHorizontal: 10,
             }}
@@ -979,8 +970,7 @@ function TimeTable({
         title="Verwijder Tijd"
         text={`Verwijder deze tijd (${deleteDialogVisible?.time}) voor ${deleteDialogVisible?.event}?`}
         colors={{
-          confirm:
-            colorScheme === "dark" ? Colors.DarkmodeRed : Colors.LightmodeRed,
+          confirm: ThemeColors.Red,
         }}
         roles={{
           confirm: "destructive",
@@ -1077,6 +1067,8 @@ function InputTimesModal({
   insertTimesStatement: SQLiteStatement | null;
 }) {
   const { refreshTimes } = useTimes();
+  const { Colors, ThemeColors } = useColors();
+
   const colorScheme = useColorScheme();
   const [selectedStroke, setSelectedStroke] = useState<
     "Vlinderslag" | "Rugslag" | "Schoolslag" | "Vrije Slag" | "Wisselslag"
@@ -1346,10 +1338,7 @@ function InputTimesModal({
             {Platform.OS === "android" && (
               <ButtonComponent
                 style={{
-                  backgroundColor:
-                    colorScheme === "dark"
-                      ? Colors.ModalDarkBackground
-                      : Colors.ModalLightBackground,
+                  backgroundColor: ThemeColors.ModalBackground,
                   padding: 10,
                 }}
                 onPress={() => setDatePickerShown(true)}
@@ -1432,10 +1421,7 @@ function InputTimesModal({
               }
             }}
             style={{
-              backgroundColor:
-                colorScheme === "dark"
-                  ? Colors.ModalDarkBackground
-                  : Colors.ModalLightBackground,
+              backgroundColor: ThemeColors.ModalBackground,
               paddingVertical: 10,
               marginHorizontal: 20,
             }}
@@ -1478,6 +1464,7 @@ function TimesHeader({
 }) {
   const colorScheme = useColorScheme();
   const mainSwimmerSelected = profile.username === swimmerSelected;
+  const { Colors, ThemeColors } = useColors();
 
   useEffect(() => {
     setActiveTab(!timesInputted ? Tabs.Input : Tabs.Pbs);
@@ -1485,10 +1472,7 @@ function TimesHeader({
   return (
     <View
       style={{
-        backgroundColor:
-          colorScheme === "light"
-            ? Colors.LightBackground
-            : Colors.DarkBackground,
+        backgroundColor: ThemeColors.Background,
         zIndex: 2,
         height: 130,
         position: "absolute",

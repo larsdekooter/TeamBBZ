@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import { textColor } from "@/constants/functions";
 import { PostRegexes } from "@/constants/regex";
 import { Post } from "@/constants/types";
@@ -22,6 +22,7 @@ export default function PostComponent({
   const colorScheme = useColorScheme();
   const scalingHeightAnim = useSharedValue(0);
   const scalingWidthtAnim = useSharedValue(0);
+  const { Colors, ThemeColors } = useColors();
 
   useEffect(() => {
     scalingHeightAnim.value = withTiming(compact ? 300 / 5 : 300 / 2, {

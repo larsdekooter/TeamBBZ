@@ -1,4 +1,3 @@
-import { Colors } from "@/constants/enums";
 import { Text, useColorScheme } from "react-native";
 import { View } from "react-native";
 import {
@@ -13,6 +12,7 @@ import {
   offset,
 } from "@expo/ui/jetpack-compose/modifiers";
 import { textColor } from "@/constants/functions";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function Timer({
   time,
@@ -22,14 +22,13 @@ export default function Timer({
   progress?: number;
 }) {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
+
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor:
-          colorScheme === "dark"
-            ? Colors.TransparantDarkOrange
-            : Colors.TransparantLightOrange,
+        backgroundColor: ThemeColors.TransparantOrange,
         width: 112,
         height: 56,
         borderRadius: 16,

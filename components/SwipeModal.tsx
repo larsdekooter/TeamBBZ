@@ -28,7 +28,7 @@ import {
 } from "react-native-safe-area-context";
 import ButtonComponent from "./ButtonComponent";
 import { textColor } from "@/constants/functions";
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 
 type SwipeModalProps = {
   children?: ReactNode;
@@ -64,6 +64,7 @@ export default function SwipeModal({
 }: SwipeModalProps) {
   const top = useSharedValue(height);
   const opened = useSharedValue(0);
+  const { Colors, ThemeColors } = useColors();
 
   const closeHeight =
     closeValue ?? (customHeight ? customHeight / 2 : height / 4);
@@ -147,10 +148,7 @@ export default function SwipeModal({
                   {
                     width,
                     flex,
-                    backgroundColor:
-                      colorScheme === "dark"
-                        ? Colors.ModalDarkBackground
-                        : Colors.ModalLightBackground,
+                    backgroundColor: ThemeColors.ModalBackground,
                     borderRadius: 20,
                     borderColor: Colors.Orange,
                     borderWidth: 1,
@@ -197,10 +195,7 @@ export default function SwipeModal({
                         {
                           width: "95%",
                           paddingVertical: 10,
-                          backgroundColor:
-                            colorScheme === "light"
-                              ? Colors.ModalLightBackground
-                              : Colors.ModalDarkBackground,
+                          backgroundColor: ThemeColors.ModalBackground,
                         },
                         buttonStyle,
                       ]}

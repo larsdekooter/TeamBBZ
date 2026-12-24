@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import { textColor } from "@/constants/functions";
 import { Host, ProgressView } from "@expo/ui/swift-ui";
 import { tint } from "@expo/ui/swift-ui/modifiers";
@@ -12,14 +12,13 @@ export default function Timer({
   progress?: number;
 }) {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
+
   return (
     <View
       style={{
         flex: 1,
-        backgroundColor:
-          colorScheme === "dark"
-            ? Colors.TransparantDarkOrange
-            : Colors.TransparantLightOrange,
+        backgroundColor: ThemeColors.TransparantOrange,
         width: 112,
         height: 56,
         borderRadius: 16,

@@ -42,16 +42,8 @@ export enum Strokes {
 
 export enum Colors {
   Orange = "#ef8b22",
-  DarkBackground = "#060a13",
-  LightBackground = "#f3f3f3",
-  ModalDarkBackground = "#181c20",
   SelectedGreen = "#133914",
-  ModalLightBackground = "#f3f5f6",
   CheckboxGreen = "#b7f1b9",
-  TransparantDarkOrange = "rgba(162, 94, 23, 0.5)",
-  TransparantLightOrange = "rgba(162, 94, 23, 0.35)",
-  DarkmodeRed = "#d76e72",
-  LightmodeRed = "#dd4345",
   SelectedBackground = "#133914",
   LightOrange = "#ff9f40",
   Gold = "#D4af37",
@@ -59,13 +51,28 @@ export enum Colors {
   Bronze = "#Cd7f32",
   ErrorRedBorder = "#ff3333",
   ErrorRedMessage = "#ff2a27",
-  DarkmodeGreen = "#a1cea1",
-  LightModeGreen = "#3fb911",
   Blue = "#00b9e4",
   DarkOrange = "#C26C0F",
-  DarkTabBackground = "#1e1f23",
-  LightTabBackground = "#e1e0dc",
-  DarkTabTriggerBackground = "#39393b",
+}
+
+export enum DarkModeColors {
+  Background = "#060a13",
+  ModalBackground = "#181c20",
+  TransparantOrange = "rgba(162, 94, 23, 0.5)",
+  Red = "#d76e72",
+  Green = "#a1cea1",
+  TabBackground = "#1e1f23",
+  TabTriggerBackground = "#39393b",
+}
+
+export enum LightModeColors {
+  Background = "#f3f3f3",
+  ModalBackground = "#f3f5f6",
+  TransparantOrange = "rgba(162, 94, 23, 0.35)",
+  Red = "#dd4345",
+  Green = "#3fb911",
+  TabBackground = "#e1e0dc",
+  TabTriggerBackground = "#f3f3f3",
 }
 
 export interface Profile {
@@ -127,8 +134,8 @@ export interface BaseDialogProps {
   text: string;
   /** Android only */
   colors?: {
-    confirm?: Colors;
-    dismiss?: Colors;
+    confirm?: Colors | DarkModeColors | LightModeColors;
+    dismiss?: Colors | DarkModeColors | LightModeColors;
   };
   /** iOS only */
   roles?: {

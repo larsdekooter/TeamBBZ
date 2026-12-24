@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import { textColor } from "@/constants/functions";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import { ReactNode, useState } from "react";
@@ -58,6 +58,7 @@ export default function Dropdown<T extends ReactNode>({
   const rotateAnim = useSharedValue("0deg");
   const heightAnim = useSharedValue(0);
   const [selected, setSelected] = useState(data[0]);
+  const { Colors, ThemeColors } = useColors();
 
   // useEffect(() => {
   //   if (data && data.length > 0) {

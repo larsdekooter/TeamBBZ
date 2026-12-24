@@ -1,9 +1,11 @@
 import { useColorScheme, View } from "react-native";
 import SocialLink from "./SocialLink";
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function Socials() {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
+
   return (
     <View style={{ flexDirection: "row" }}>
       <SocialLink
@@ -11,10 +13,7 @@ export default function Socials() {
         size={26}
         url="https://www.b-b-z.nl/"
         style={{
-          backgroundColor:
-            colorScheme === "dark"
-              ? Colors.ModalDarkBackground
-              : Colors.ModalLightBackground,
+          backgroundColor: ThemeColors.ModalBackground,
           padding: 10,
           borderRadius: 100,
           margin: 10,
@@ -31,10 +30,7 @@ export default function Socials() {
         size={28}
         url="https://www.instagram.com/biesboschzwemmers/"
         style={{
-          backgroundColor:
-            colorScheme === "dark"
-              ? Colors.ModalDarkBackground
-              : Colors.ModalLightBackground,
+          backgroundColor: ThemeColors.ModalBackground,
           padding: 10,
           borderRadius: 100,
           margin: 10,
@@ -48,10 +44,7 @@ export default function Socials() {
         size={28}
         url="https://x.com/BiesBoschzw"
         style={{
-          backgroundColor:
-            colorScheme === "dark"
-              ? Colors.ModalDarkBackground
-              : Colors.ModalLightBackground,
+          backgroundColor: ThemeColors.ModalBackground,
           padding: 10,
           borderRadius: 100,
           margin: 10,
@@ -67,10 +60,7 @@ export default function Socials() {
         size={28}
         url="https://www.facebook.com/Biesboschzwemmers"
         style={{
-          backgroundColor:
-            colorScheme === "dark"
-              ? Colors.ModalDarkBackground
-              : Colors.ModalLightBackground,
+          backgroundColor: ThemeColors.ModalBackground,
           padding: 10,
           borderRadius: 100,
           margin: 10,
@@ -86,10 +76,7 @@ export default function Socials() {
         size={28}
         url="https://www.flickr.com/photos/biesboschzwemmers"
         style={{
-          backgroundColor:
-            colorScheme === "dark"
-              ? Colors.ModalDarkBackground
-              : Colors.ModalLightBackground,
+          backgroundColor: ThemeColors.ModalBackground,
           padding: 10,
           borderRadius: 100,
           margin: 10,

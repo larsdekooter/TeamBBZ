@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import { textColor } from "@/constants/functions";
 import Feather from "@react-native-vector-icons/feather";
 import { Fragment } from "react";
@@ -44,6 +44,7 @@ export default function Chip({ label, onPress, state, style }: ChipProps) {
 
   const width = useSharedValue(0);
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
 
   const handlePress = () => {
     width.value = withSpring(
@@ -83,7 +84,7 @@ export default function Chip({ label, onPress, state, style }: ChipProps) {
             height: 32,
             backgroundColor: state
               ? colorScheme === "dark"
-                ? Colors.TransparantDarkOrange
+                ? ThemeColors.TransparantOrange
                 : Colors.Orange
               : undefined,
           },

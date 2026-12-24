@@ -1,4 +1,4 @@
-import { Colors } from "@/constants/enums";
+import { useColors } from "@/constants/context/ColorContext";
 import { textColor } from "@/constants/functions";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import { ReactNode, useEffect, useState } from "react";
@@ -60,6 +60,7 @@ export default function AbsoluteDropdown({
   const rotateAnim = useSharedValue("0deg");
   const heightAnim = useSharedValue(0);
   const [selected, setSelected] = useState<string | undefined>(data[0]);
+  const { Colors, ThemeColors } = useColors();
 
   useEffect(() => {
     if (data && data.length > 0) {
@@ -155,10 +156,7 @@ export default function AbsoluteDropdown({
             top: "150%",
             left: 0,
             right: 0,
-            backgroundColor:
-              colorScheme === "dark"
-                ? Colors.ModalDarkBackground
-                : Colors.ModalLightBackground,
+            backgroundColor: ThemeColors.ModalBackground,
             zIndex: 9999,
             elevation: 5,
             borderRadius: 10,

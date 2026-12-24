@@ -17,16 +17,16 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import React, { ComponentRef, Ref, useRef } from "react";
-import { Colors } from "@/constants/enums";
 import { LinearGradient } from "expo-linear-gradient";
 import { NativeTabs } from "expo-router/native-tabs";
+import { useColors } from "@/constants/context/ColorContext";
 
 export default function TabLayout() {
+  const { Colors, ThemeColors } = useColors();
   const iconSize = 25;
   const insets = useSafeAreaInsets();
   const colorScheme = useColorScheme();
-  const fadeColor =
-    colorScheme === "light" ? Colors.LightBackground : Colors.DarkBackground;
+  const fadeColor = ThemeColors.Background;
   const fadeHeight = insets.bottom + 140;
 
   if (Platform.OS === "ios") {
@@ -89,10 +89,7 @@ export default function TabLayout() {
         style={{
           justifyContent: "center",
           alignSelf: "center",
-          backgroundColor:
-            colorScheme === "light"
-              ? Colors.LightTabBackground
-              : Colors.DarkTabBackground,
+          backgroundColor: ThemeColors.TabBackground,
           margin: 5,
           padding: 5,
           bottom: insets.bottom,
@@ -171,6 +168,7 @@ type TabButtonProps = Omit<TabTriggerSlotProps, "children" | "ref"> & {
 
 function TabButton({ children, isFocused, ref, ...props }: TabButtonProps) {
   const colorScheme = useColorScheme();
+  const { Colors, ThemeColors } = useColors();
   return (
     <View style={{ borderRadius: 25, overflow: "hidden" }}>
       <Pressable
@@ -183,19 +181,13 @@ function TabButton({ children, isFocused, ref, ...props }: TabButtonProps) {
         }}
         style={[
           {
-            backgroundColor:
-              colorScheme === "light"
-                ? Colors.LightTabBackground
-                : Colors.DarkTabBackground,
+            backgroundColor: ThemeColors.TabBackground,
             borderRadius: 25,
             paddingHorizontal: 20,
             paddingVertical: 13,
           },
           isFocused && {
-            backgroundColor:
-              colorScheme === "light"
-                ? "#f3f3f3"
-                : Colors.DarkTabTriggerBackground,
+            backgroundColor: ThemeColors.TabTriggerBackground,
           },
         ]}
       >
