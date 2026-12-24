@@ -197,6 +197,7 @@ export default function Settings() {
             <Text style={[textColor(colorScheme)]}>Sorteer tijden op</Text>
             <SegmentedControl
               values={["Voornaam", "Achternaam"]}
+              appearance={colorScheme ?? "light"}
               selectedIndex={profile.sortLastName ?? 0}
               onChange={async (event) => {
                 await TeamBBZSQLite.sql`
