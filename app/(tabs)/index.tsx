@@ -49,10 +49,15 @@ export default function Home() {
       />
 
       <FlatList
-        data={posts.length > 1 ? posts : new Array(10)}
+        data={posts.length > 1 ? [...posts, ...new Array(1)] : new Array(10)}
         renderItem={({ item, index }) =>
           posts.length > 1 ? (
-            <PostComponent post={item} key={index} compact={compact} />
+            <PostComponent
+              post={item}
+              key={index}
+              compact={compact}
+              empty={index > 9}
+            />
           ) : (
             <SkeletonLoader loaderHeight={300 / 5} />
           )

@@ -15,9 +15,11 @@ import Animated, {
 export default function PostComponent({
   post,
   compact = true,
+  empty = false,
 }: {
   post: Post;
   compact?: boolean;
+  empty?: boolean;
 }) {
   const colorScheme = useColorScheme();
   const scalingHeightAnim = useSharedValue(0);
@@ -38,7 +40,7 @@ export default function PostComponent({
     width: scalingWidthtAnim.value,
   }));
 
-  return (
+  return !empty ? (
     <Pressable
       style={{
         flex: 1,
@@ -87,5 +89,7 @@ export default function PostComponent({
         </Text>
       </View>
     </Pressable>
+  ) : (
+    <View style={{ width: "100%", height: compact ? 300 / 5 + 10 : 80 }}></View>
   );
 }
