@@ -1,10 +1,4 @@
-import {
-  Platform,
-  StyleProp,
-  StyleSheet,
-  useColorScheme,
-  ViewStyle,
-} from "react-native";
+import { StyleProp, useColorScheme, ViewStyle } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useColors } from "@/constants/context/ColorContext";

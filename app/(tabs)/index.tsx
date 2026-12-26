@@ -1,19 +1,11 @@
-import { Dimensions, FlatList, Text, useColorScheme, View } from "react-native";
+import { Dimensions, FlatList, Text, useColorScheme } from "react-native";
 import Page from "../../components/Page";
-import {
-  getPosts,
-  handleFileUpload,
-  handleTimeUpload,
-  textColor,
-} from "../../constants/functions";
+import { getPosts, textColor } from "../../constants/functions";
 import { useEffect, useState } from "react";
 import { Post } from "@/constants/types";
 import PostComponent from "@/components/Post";
 import SkeletonLoader from "@/components/SkeletonLoader";
-import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import Chip from "@/components/Chip";
-import { File } from "expo-file-system";
-import { Time } from "@/constants/enums";
 
 export default function Home() {
   const colorScheme = useColorScheme();

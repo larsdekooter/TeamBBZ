@@ -1,4 +1,4 @@
-import { StyleProp, useColorScheme, ViewStyle } from "react-native";
+import { StyleProp, ViewStyle } from "react-native";
 import { Pressable, PressableProps } from "react-native";
 import { useColors } from "@/constants/context/ColorContext";
 

@@ -9,19 +9,14 @@ import {
   Platform,
 } from "react-native";
 import Page from "../../components/Page";
-import { filterDuplicates, textColor } from "@/constants/functions";
-import { useState, useCallback, useEffect } from "react";
+import { textColor } from "@/constants/functions";
 import ButtonComponent from "@/components/ButtonComponent";
-import { useFocusEffect } from "expo-router";
 import { nativeApplicationVersion, nativeBuildVersion } from "expo-application";
 import Socials from "@/components/Socials";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
-import FontAwesome6 from "@react-native-vector-icons/fontawesome6";
 import Switch from "@/components/Switch";
 import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
-import AbsoluteDropdown from "@/components/AbsoluteDropdown";
 import SegmentedControl from "@expo/ui/community/segmented-control";
-import { Picker } from "@expo/ui/community/picker";
 import { useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
 import { useColors } from "@/constants/context/ColorContext";

@@ -20,7 +20,6 @@ import {
 import { getWeekNumber, time, wait } from "./GeneralFunctions";
 import { AutoSaveTime, Profile, Time } from "../enums";
 import TeamBBZSQLite from "../TeamBBZSQLite";
-import { formatEvent } from "./TimeFunctions";
 
 async function fetchBBZ(
   url: string,

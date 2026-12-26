@@ -1,10 +1,8 @@
 import { Stack } from "expo-router/stack";
 import { useColorScheme } from "react-native";
 import { useEffect } from "react";
-import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import { handleFileUpload, handleTimeUpload } from "@/constants/functions";
 import * as Linking from "expo-linking";
-import * as SplashScreen from "expo-splash-screen";
 import { TeamBBZSQLiteProvider } from "@/constants/context/TeamBBZSQLiteContext";
 import * as Updates from "expo-updates";
 import { TimeProvider } from "@/constants/context/TimesContext";

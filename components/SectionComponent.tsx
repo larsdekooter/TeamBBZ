@@ -19,7 +19,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { rotate } from "@expo/ui/jetpack-compose/modifiers";
 import { useColors } from "@/constants/context/ColorContext";
 
 export default function SectionComponent({

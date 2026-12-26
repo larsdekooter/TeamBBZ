@@ -5,12 +5,11 @@ import Page from "@/components/Page";
 import SectionComponent from "@/components/SectionComponent";
 import SwipeModal from "@/components/SwipeModal";
 import TextInputComponent from "@/components/TextInputComponent";
-import { Profile, SwimrakingEventId, Time } from "@/constants/enums";
+import { Profile, Time } from "@/constants/enums";
 import {
   convertTimeNumberToString,
   convertTimestringToNumber,
   filterFastestFromArray,
-  findMultipleEntries,
   getFastestFromArray,
   getSpecialityDataFromTimes,
   handleFileUpload,
@@ -18,7 +17,6 @@ import {
   isFastestFromYear,
   textColor,
   yearProgress,
-  logAndReturn,
   getEventComparisonEvents,
   filterDuplicates,
   getRandomEvent,
@@ -27,14 +25,7 @@ import TeamBBZSQLite from "@/constants/TeamBBZSQLite";
 import MaterialIcons from "@react-native-vector-icons/material-icons";
 import Octicons from "@react-native-vector-icons/octicons";
 import { SQLiteStatement } from "expo-sqlite";
-import {
-  Dispatch,
-  Fragment,
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
@@ -47,20 +38,17 @@ import {
   View,
 } from "react-native";
 import { getDocumentAsync } from "expo-document-picker";
-import { File } from "expo-file-system";
 import RadarChart from "@/components/RadarChart";
 import LineChart from "@/components/LineChart";
 import { DateRegexes } from "@/constants/regex";
-import AbsoluteDropdown from "@/components/AbsoluteDropdown";
 import { useFocusEffect } from "expo-router";
 import Chip from "@/components/Chip";
-import EvalComponent from "@/components/EvalComponent";
 import { Host, Picker } from "@expo/ui";
 import Dialog from "@/components/Dialog";
 import toDateString from "@/constants/functions/GeneralFunctions";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
 import DateTimePicker from "@expo/ui/community/datetime-picker";
-import { TimeProvider, useTimes } from "@/constants/context/TimesContext";
+import { useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
 import { useColors } from "@/constants/context/ColorContext";
 

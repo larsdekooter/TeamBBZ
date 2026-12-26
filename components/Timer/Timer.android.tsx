@@ -1,16 +1,7 @@
 import { Text, useColorScheme } from "react-native";
 import { View } from "react-native";
-import {
-  CircularWavyProgressIndicator,
-  Host,
-  Box,
-} from "@expo/ui/jetpack-compose";
-import {
-  size,
-  fillMaxSize,
-  align,
-  offset,
-} from "@expo/ui/jetpack-compose/modifiers";
+import { CircularWavyProgressIndicator, Host } from "@expo/ui/jetpack-compose";
+import { size } from "@expo/ui/jetpack-compose/modifiers";
 import { textColor } from "@/constants/functions";
 import { useColors } from "@/constants/context/ColorContext";
 

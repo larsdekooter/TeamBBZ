@@ -1,5 +1,5 @@
 import { SwitchProps } from "@/constants/enums";
-import { Host, Toggle, ToggleProps } from "@expo/ui/swift-ui";
+import { Host, Toggle } from "@expo/ui/swift-ui";
 
 export default function ToggleComponent(props: SwitchProps) {
   return (

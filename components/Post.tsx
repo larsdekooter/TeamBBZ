@@ -3,8 +3,8 @@ import { textColor } from "@/constants/functions";
 import { PostRegexes } from "@/constants/regex";
 import { Post } from "@/constants/types";
 import { openBrowserAsync } from "expo-web-browser";
-import { useEffect, useRef, useState } from "react";
-import { Image, Text, useColorScheme, View } from "react-native";
+import { useEffect } from "react";
+import { Text, useColorScheme, View } from "react-native";
 import { Pressable } from "react-native";
 import Animated, {
   useAnimatedStyle,
