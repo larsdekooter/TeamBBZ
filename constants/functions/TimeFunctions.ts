@@ -1,4 +1,3 @@
-import { Dispatch, SetStateAction } from "react";
 import { Time } from "../enums";
 import { DateRegexes } from "../regex";
 
@@ -132,4 +131,79 @@ function getDate(dateString: string) {
   date.setMonth(parseInt(month) - 1);
   date.setFullYear(parseInt(year));
   return date;
+}
+
+export function getSpecialityDataFromTimes(times: Time[]) {
+  const points = times
+    .filter(filterFastestFromArray)
+    .map(({ points, event, poolSize }) => ({ event, points, poolSize }))
+    .filter(({ points, event }) => points > 0 && !event.includes("Lap"))
+    .sort((a, b) => b.points - a.points);
+
+  const pointsPerStroke = {
+    butterfly: { count: 0, amount: 0 },
+    backstroke: { count: 0, amount: 0 },
+    breaststroke: { count: 0, amount: 0 },
+    freestyle: { count: 0, amount: 0 },
+    medley: { count: 0, amount: 0 },
+  };
+
+  points.forEach(({ points, event }) => {
+    if (event.toLowerCase().includes("vlinderslag")) {
+      pointsPerStroke.butterfly.count += points;
+      pointsPerStroke.butterfly.amount++;
+    } else if (event.toLowerCase().includes("rugslag")) {
+      pointsPerStroke.backstroke.count += points;
+      pointsPerStroke.backstroke.amount++;
+    } else if (event.toLowerCase().includes("schoolslag")) {
+      pointsPerStroke.breaststroke.count += points;
+      pointsPerStroke.breaststroke.amount++;
+    } else if (event.toLowerCase().includes("vrije slag")) {
+      pointsPerStroke.freestyle.count += points;
+      pointsPerStroke.freestyle.amount++;
+    } else if (event.toLowerCase().includes("wisselslag")) {
+      pointsPerStroke.medley.count += points;
+      pointsPerStroke.medley.amount++;
+    }
+  });
+
+  Object.entries(pointsPerStroke).forEach((p) => {
+    pointsPerStroke[p[0] as keyof typeof pointsPerStroke].count =
+      p[1].count / (p[1].amount || 1) / (points[0].points || 1);
+  });
+
+  return Object.values(pointsPerStroke).map(({ count }) => count);
+}
+
+export function filterFastestFromArray(
+  time: Time,
+  index: number,
+  times: Time[],
+) {
+  const currentTime = time.time;
+  const sameEventTimes = times
+    .filter((t) => t.event === time.event && t.poolSize === time.poolSize)
+    .sort(
+      (a, b) =>
+        convertTimestringToNumber(a.time) - convertTimestringToNumber(b.time),
+    );
+  return (
+    currentTime === sameEventTimes[0].time && time.id === sameEventTimes[0].id
+  );
+}
+
+export function filterLatestFromArray(
+  time: Time,
+  index: number,
+  times: Time[],
+) {
+  const sameEventTimes = times
+    .filter((t) => t.event === time.event && t.poolSize === time.poolSize)
+    .sort(
+      ({ date: dateA }, { date: dateB }) =>
+        getDate(dateB!).getTime() - getDate(dateA!).getTime(),
+    );
+  return (
+    time.id === sameEventTimes[0].id && time.date === sameEventTimes[0].date
+  );
 }

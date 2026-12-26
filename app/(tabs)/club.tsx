@@ -3,10 +3,7 @@ import Page from "@/components/Page";
 import {
   convertTimestringToNumber,
   enterMeet,
-  fetchSwimrankingSwimmer,
   filterDuplicates,
-  filterFastestFromArray,
-  filterLatestFromArray,
   filterSwimmers,
   getAgeGroupsForClubrecord,
   getClubRecords,
@@ -19,12 +16,10 @@ import {
   getSchemaData,
   getWedstrijdData,
   isImprovement,
-  logAndReturn,
   textColor,
   time,
 } from "@/constants/functions";
 import {
-  AthleteData,
   Clubrecord,
   CompetitieStand,
   RelayClubrecord,
@@ -53,7 +48,6 @@ import {
   FlatList,
 } from "react-native";
 import Animated, {
-  interpolate,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -71,7 +65,6 @@ import DateTimePicker from "@expo/ui/community/datetime-picker";
 import { useTeamBBZSQLite } from "@/constants/context/TeamBBZSQLiteContext";
 import { useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
-import Switch from "@/components/Switch/";
 import { Host, Picker, Row } from "@expo/ui";
 import { LIMIETEN } from "@/constants/WCKLimieten";
 import SegmentedControl from "@expo/ui/community/segmented-control";
@@ -1623,24 +1616,8 @@ function ClubrecordsComponent({
   colorScheme: ColorSchemeName | null;
   loading?: boolean;
 }) {
-  const [atheleteData, setAthleteData] = useState<AthleteData>(
-    {} as AthleteData,
-  );
-
-  useFocusEffect(
-    useCallback(() => {
-      const getSwimmer = async () => {
-        let username = (
-          await TeamBBZSQLite.db.getFirstAsync<Profile>("SELECT * FROM profile")
-        )?.username;
-        const { aData, history25mFreestyle } = username
-          ? await fetchSwimrankingSwimmer(username)
-          : { aData: {} as AthleteData, history25mFreestyle: [] };
-        aData ? setAthleteData(aData) : null;
-      };
-      getSwimmer();
-    }, []),
-  );
+  const { profile } = useProfile();
+  const { times } = useTimes();
 
   const [selected, setSelected] = useState(
     "Mannen" as
@@ -1721,11 +1698,13 @@ function ClubrecordsComponent({
                 {" "}
                 -{" "}
                 {
-                  atheleteData?.pbs?.find(
-                    (pb) =>
-                      pb.event ===
+                  getFastestPerEvent(
+                    times.filter((time) => time.swimmer === profile?.username),
+                  ).find(
+                    ({ event, poolSize }) =>
+                      event.toLowerCase() ===
                         `${selectedClubrecord.distance} ${selectedClubrecord.event}` &&
-                      pb.poolSize === "25m",
+                      poolSize === "25m",
                   )?.time
                 }
               </Text>
