@@ -30,7 +30,7 @@ export default function Settings() {
 
   if (profile && profile.username.length > 0) {
     return (
-      <Page>
+      <Page style={{ marginBottom: 30 }}>
         <View
           style={{
             borderColor: "grey",
@@ -221,7 +221,11 @@ export default function Settings() {
             <Text style={[textColor(colorScheme)]}>
               Ratelimit wacht tijd: {profile.ratelimitWait ?? 500}ms
             </Text>
-            <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
+            <Host
+              matchContents={{ vertical: true }}
+              style={{ width: "100%" }}
+              seedColor={Colors.Orange}
+            >
               <Slider
                 value={profile.ratelimitWait ?? 250}
                 onValueChange={async (value) => {
