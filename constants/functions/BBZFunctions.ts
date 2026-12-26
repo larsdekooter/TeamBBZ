@@ -17,15 +17,37 @@ import {
   Result,
   Wedstrijd,
 } from "../types";
-import { getWeekNumber, time } from "./GeneralFunctions";
+import { getWeekNumber, time, wait } from "./GeneralFunctions";
 import { AutoSaveTime, Profile, Time } from "../enums";
 import TeamBBZSQLite from "../TeamBBZSQLite";
 import { formatEvent } from "./TimeFunctions";
 
+async function fetchBBZ(
+  url: string,
+  options?: RequestInit,
+  depth = 1,
+): Promise<Response> {
+  if (!url.startsWith("https://"))
+    url = `https://www.b-b-z.nl${url.startsWith("/") ? url : `/${url}`}`;
+  const response = await fetch(url, options);
+  if (response.status === 429) {
+    console.info(
+      "\x1b[34m[RATELIMIT]:\x1b[0m " +
+        url.replace("https://www.b-b-z.nl", "") +
+        "\n Occurred: \x1b[36m" +
+        depth +
+        "\x1b[0m times",
+    );
+    await wait(250 * depth);
+    return await fetchBBZ(url, options, depth + 1);
+  }
+  return response;
+}
+
 export async function getResult(id: string, profile: Profile | null) {
-  const page = await fetch(
-    "https://www.b-b-z.nl/zwemmen/uitslagen/?id=" + id,
-  ).then((res) => res.text());
+  const page = await fetchBBZ("/zwemmen/uitslagen/?id=" + id).then((res) =>
+    res.text(),
+  );
 
   const pageRows = page
     .match(
@@ -215,9 +237,7 @@ export async function getResultMeets(): Promise<
 > {
   const resultData: MeetResult[] = [];
 
-  const page = await fetch("https://www.b-b-z.nl/zwemmen/uitslagen/").then(
-    (res) => res.text(),
-  );
+  const page = await fetchBBZ("/zwemmen/uitslagen/").then((res) => res.text());
   const resultTable = page.match(GeneralRegexes.GlobalTableRegex)![1];
   if (!resultTable.match(GeneralRegexes.RowRegex)) {
     return [];
@@ -257,7 +277,7 @@ export async function getResultMeets(): Promise<
 
 export async function getMeetCalendar() {
   const wedstrijdenPage = await (
-    await fetch("https://www.b-b-z.nl/kalender/?actie=volledig")
+    await fetchBBZ("/kalender/?actie=volledig")
   ).text();
   const table = wedstrijdenPage.match(GeneralRegexes.TableRegex)![0];
   const rows = table
@@ -312,9 +332,7 @@ export async function getMeetCalendar() {
 }
 
 export async function getWedstrijdData(wedstrijd: Wedstrijd) {
-  const page = await (
-    await fetch(`https://www.b-b-z.nl/kalender/?id=${wedstrijd.id}`)
-  ).text();
+  const page = await (await fetchBBZ(`/kalender/?id=${wedstrijd.id}`)).text();
   const inschrijfDatumMatch = page
     .split("\n")
     .find((l) => l.includes("Inschrijfdatum:"))
@@ -428,8 +446,8 @@ export async function getSchemaData(group?: string, date = new Date()) {
   const weekNo = getWeekNumber(date);
 
   const res = await (
-    await fetch(
-      `https://www.b-b-z.nl/training/schema/?jaar=${date.getFullYear()}&week=${weekNo}`,
+    await fetchBBZ(
+      `/training/schema/?jaar=${date.getFullYear()}&week=${weekNo}`,
     )
   ).text();
   const contentDiv = res.match(GeneralRegexes.TableRegex)![0];
@@ -462,7 +480,7 @@ export async function getSchemaData(group?: string, date = new Date()) {
       };
     }
     const schemaPage = await (
-      await fetch(`https://www.b-b-z.nl/training/schema/?actie=bekijk&id=${id}`)
+      await fetchBBZ(`/training/schema/?actie=bekijk&id=${id}`)
     ).text();
     const contentDiv = schemaPage
       .match(GeneralRegexes.ContentRegex)![0]
@@ -525,7 +543,7 @@ export async function enterMeet(wedstrijd: Wedstrijd, program: number[]) {
       }).toString();
   }
 
-  await fetch(`https://www.b-b-z.nl/kalender/inschrijven/?id=${wedstrijd.id}`, {
+  await fetchBBZ(`/kalender/inschrijven/?id=${wedstrijd.id}`, {
     method: "POST",
     body: params,
     headers: {
@@ -535,7 +553,7 @@ export async function enterMeet(wedstrijd: Wedstrijd, program: number[]) {
 }
 
 export async function getPosts() {
-  const page = await (await fetch("https://www.b-b-z.nl/")).text();
+  const page = await (await fetchBBZ("/")).text();
 
   const posts = page
     .match(/<main[\s\S]*?>[\s\S]*?<\/main>/gm)![0]
@@ -709,7 +727,7 @@ export function getAgeGroupsForClubrecord(
     ];
 }
 async function getClubrecordPage(url: string, name: string) {
-  return await time(() => fetch(url).then((res) => res.text()), {
+  return await time(() => fetchBBZ(url).then((res) => res.text()), {
     name,
     shouldLog: false,
   });
@@ -718,25 +736,25 @@ export async function getClubRecords() {
   const [femalePage, malePage, relayMixedPage, relayFemalePage, relayMalePage] =
     await Promise.all([
       getClubrecordPage(
-        "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=1",
+        "/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=1",
         "Dames Clubrecords",
       ),
       getClubrecordPage(
-        "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=1",
+        "/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=1",
         "Heren Clubrecords",
       ),
       getClubrecordPage(
-        "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Gemengd&estafette=4",
+        "/zwemmen/overzicht-clubrecords/?geslacht=Gemengd&estafette=4",
 
         "Gemengde Estafettes Clubrecords",
       ),
       getClubrecordPage(
-        "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=4",
+        "/zwemmen/overzicht-clubrecords/?geslacht=Dames&estafette=4",
 
         "Dames Estafettes Clubrecords",
       ),
       getClubrecordPage(
-        "https://www.b-b-z.nl/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=4",
+        "/zwemmen/overzicht-clubrecords/?geslacht=Heren&estafette=4",
 
         "Heren Estafettes Clubrecords",
       ),
