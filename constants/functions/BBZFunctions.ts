@@ -24,20 +24,33 @@ import TeamBBZSQLite from "../TeamBBZSQLite";
 async function fetchBBZ(
   url: string,
   options?: RequestInit,
-  depth = 1,
+  depth = 0,
 ): Promise<Response> {
+  let ratelimitWait = 250;
+  try {
+    ratelimitWait =
+      (
+        await TeamBBZSQLite.sql<{
+          rateLimitWait: number;
+        }>`SELECT rateLimitWait FROM profile WHERE id = 1`
+      )?.[0]?.rateLimitWait ?? 250;
+  } catch (e) {}
+
   if (!url.startsWith("https://"))
     url = `https://www.b-b-z.nl${url.startsWith("/") ? url : `/${url}`}`;
   const response = await fetch(url, options);
+
   if (response.status === 429) {
     console.info(
       "\x1b[34m[RATELIMIT]:\x1b[0m " +
         url.replace("https://www.b-b-z.nl", "") +
-        "\n Occurred: \x1b[36m" +
+        "\nOccurred: \x1b[36m" +
         depth +
-        "\x1b[0m times",
+        "\x1b[0m times\nWaiting \x1b[36m" +
+        ((ratelimitWait / 1000) * Math.pow(2, depth)).toFixed(2) +
+        "s",
     );
-    await wait(250 * depth);
+    await wait(ratelimitWait * Math.pow(2, depth));
     return await fetchBBZ(url, options, depth + 1);
   }
   return response;

@@ -50,9 +50,9 @@ async function checkTable() {
   const count = ((await TeamBBZSQLite.db.getFirstAsync<{
     "COUNT(*)": number;
   }>(
-    "SELECT COUNT(*) FROM pragma_table_info('profile') WHERE name='sortLastName'",
+    "SELECT COUNT(*) FROM pragma_table_info('profile') WHERE name='ratelimitWait'",
   )!) ?? {})["COUNT(*)"];
   if (count === 0) {
-    await TeamBBZSQLite.sql`ALTER TABLE profile ADD sortLastName BOOLEAN NULL`;
+    await TeamBBZSQLite.sql`ALTER TABLE profile ADD ratelimitWait NUMBER NULL`;
   }
 }

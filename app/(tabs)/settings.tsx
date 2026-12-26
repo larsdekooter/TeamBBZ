@@ -20,6 +20,7 @@ import SegmentedControl from "@expo/ui/community/segmented-control";
 import { useTimes } from "@/constants/context/TimesContext";
 import { useProfile } from "@/constants/context/ProfileContext";
 import { useColors } from "@/constants/context/ColorContext";
+import { Host, Slider } from "@expo/ui";
 
 export default function Settings() {
   const colorScheme = useColorScheme();
@@ -204,6 +205,34 @@ export default function Settings() {
               }}
               style={{ width: "100%" }}
             />
+          </View>
+          <View
+            style={{
+              flexDirection: "column",
+              paddingHorizontal: 15,
+              borderTopColor: "grey",
+              borderTopWidth: 1,
+              paddingTop: 10,
+              justifyContent: "center",
+              marginBottom: 10,
+              alignItems: "center",
+            }}
+          >
+            <Text style={[textColor(colorScheme)]}>
+              Ratelimit wacht tijd: {profile.ratelimitWait ?? 500}ms
+            </Text>
+            <Host matchContents={{ vertical: true }} style={{ width: "100%" }}>
+              <Slider
+                value={profile.ratelimitWait ?? 250}
+                onValueChange={async (value) => {
+                  await TeamBBZSQLite.sql`UPDATE profile SET ratelimitWait = ${value} WHERE id = 1`;
+                  await refreshProfile();
+                }}
+                min={100}
+                max={2000}
+                step={50}
+              />
+            </Host>
           </View>
           <View
             style={{

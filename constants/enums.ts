@@ -85,6 +85,7 @@ export interface Profile {
   devMode?: number;
   autoSaveTimes?: number;
   sortLastName?: 1 | 0;
+  ratelimitWait?: number;
 }
 
 export interface Settings {
