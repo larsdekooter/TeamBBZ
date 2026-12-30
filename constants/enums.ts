@@ -71,8 +71,8 @@ export enum LightModeColors {
   TransparantOrange = "rgba(162, 94, 23, 0.35)",
   Red = "#dd4345",
   Green = "#3fb911",
-  TabBackground = "#e1e0dc",
-  SelectedTabTriggerBackground = "#f3f3f3",
+  TabBackground = "rgb(225, 224, 220, .8)",
+  SelectedTabTriggerBackground = "rgb(243, 243, 243, .8)",
 }
 
 export interface Profile {
