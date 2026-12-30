@@ -181,7 +181,7 @@ function TabButton({ children, isFocused, ref, ...props }: TabButtonProps) {
         }}
         style={[
           {
-            backgroundColor: ThemeColors.TabBackground,
+            // backgroundColor: ThemeColors.DeselectedTabTriggerBackground,
             borderRadius: 25,
             paddingHorizontal: 20,
             paddingVertical: 13,
@@ -189,7 +189,7 @@ function TabButton({ children, isFocused, ref, ...props }: TabButtonProps) {
             alignItems: "center",
           },
           isFocused && {
-            backgroundColor: ThemeColors.TabTriggerBackground,
+            backgroundColor: ThemeColors.SelectedTabTriggerBackground,
           },
         ]}
       >

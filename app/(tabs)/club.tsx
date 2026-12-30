@@ -973,7 +973,7 @@ function WCKCalculator({
       .map(({ swimmer }) => swimmer)
       .filter(filterDuplicates)
       .sort(
-        profile!.sortLastName === 1
+        profile?.sortLastName === 1
           ? (a, b) => a.split(" ").at(-1)!.localeCompare(b.split(" ").at(-1)!)
           : undefined,
       );
