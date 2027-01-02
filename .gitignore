@@ -39,6 +39,7 @@ app-example
 
 #build files
 android/
+ios/
 
 .env
 .env.eas-simulator
